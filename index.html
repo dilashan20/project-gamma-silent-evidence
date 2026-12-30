@@ -92,6 +92,7 @@
   </script>
   <script type="module">
     import * as THREE from 'three';
+    import { createStorySystem } from './src/story.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 
@@ -707,6 +708,7 @@
 
     const prompt = document.getElementById('prompt');
     const toast = document.getElementById('toast');
+    const story = createStorySystem({ THREE, scene, player, evidence, toast });
 
     renderer.domElement.addEventListener('click', () => {
       if (started && !matchMedia('(pointer:coarse)').matches) renderer.domElement.requestPointerLock?.();
@@ -770,18 +772,16 @@
     document.getElementById('interact-touch').addEventListener('click', interact);
 
     function interact() {
-      if (!started || found || player.position.distanceTo(evidence.position) >= 3.6) return;
-      found = true;
-      document.getElementById('objective').textContent = 'පළමු සාක්ෂිය හමුවිය. පැරණි දුරකථනය පරීක්ෂා කරන්න.';
-      toast.innerHTML = '<b>සාක්ෂිය හමුවිය</b><br>පැරණි දුරකථනයක් සහ දිනුකගේ නම ලියූ කඩදාසියක්...';
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 4200);
+      if (!started || !story) return;
+      story.interact();
     }
 
     window.addEventListener('lastclue:start', () => {
       started = true;
       mobileControls.classList.add('active');
+      story.start();
     });
+    if (started) story.start();
 
     const clock = new THREE.Clock();
 
@@ -809,7 +809,7 @@
       proceduralRig.headPivot.rotation.x = isMoving ? -.025 : Math.sin(clock.elapsedTime * .65) * .012;
       proceduralRig.headPivot.rotation.y = Math.sin(clock.elapsedTime * .42) * .018;
 
-      if (started) {
+      if (started && !story.cutsceneOpen) {
         const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
         const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
         const move = new THREE.Vector3();
@@ -839,6 +839,7 @@
 
         const nearEvidence = player.position.distanceTo(evidence.position) < 3.6;
         prompt.style.opacity = nearEvidence && !found ? '1' : '0';
+        story.update(clock.elapsedTime);
         evidence.rotation.y += dt * .45;
         ring.rotation.z += dt * .8;
         sun.position.x = Math.sin(clock.elapsedTime * .025) * 35 - 25;
