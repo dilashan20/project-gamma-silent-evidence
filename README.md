@@ -31,11 +31,11 @@ Then visit `http://localhost:8000`.
 
 ## Current prototype scope
 
-The renderer now includes selectable Low / Medium / High profiles. Low is the default and reduces render resolution while disabling real-time shadows for older integrated GPUs. These profiles are starting points, not a guarantee of a specific frame rate.\n\nThis is a **greybox / systems prototype**, not the finished photorealistic game. It currently uses placeholder geometry and a placeholder player model. The story campaign uses procedural placeholder NPCs and dialogue-card cinematics. Recorded Sinhala voice acting, bespoke animated cutscenes, full NPC life simulation, and the complete open world remain future production work. Campaign progress is stored locally in the browser.
+The renderer now includes Low / Medium / High / Ultra graphics profiles. Low is the default for Intel HD 4400-class hardware and targets a reduced 720p render scale with a small soft-shadow map. Higher profiles increase render scale, shadow resolution, texture filtering and scene detail; Ultra is intended for powerful GPUs. These profiles are starting points, not a guarantee of a specific frame rate.\n\nThis is a **greybox / systems prototype**, not the finished photorealistic game. It currently uses placeholder geometry and a placeholder player model. The story campaign uses procedural placeholder NPCs and dialogue-card cinematics. Recorded Sinhala voice acting, bespoke animated cutscenes, full NPC life simulation, and the complete open world remain future production work. Campaign progress is stored locally in the browser.
 
 ## Story campaign\n\nSee [STORY_CAMPAIGN.md](STORY_CAMPAIGN.md) for the eight-mission story outline and current implementation scope.\n\n## Graphics direction
 
-The visual target is high-end photorealistic cinematic presentation on capable hardware, with scalable Low / Medium / High / Ultra settings. See [GRAPHICS_DIRECTION.md](GRAPHICS_DIRECTION.md) for the art direction, rendering roadmap and performance principles. The current prototype remains a greybox and does not yet contain photorealistic assets.
+The visual target is high-end photorealistic cinematic presentation on capable hardware, with scalable Low / Medium / High / Ultra settings. The current prototype has received a first-pass visual uplift to terrain tessellation, foliage geometry, shadow tiers and texture filtering, but it is still not a finished photorealistic build. See [GRAPHICS_DIRECTION.md](GRAPHICS_DIRECTION.md) for the art direction, rendering roadmap and performance principles. The current prototype remains a greybox and does not yet contain photorealistic assets.
 
 ## Planned technical direction
 
