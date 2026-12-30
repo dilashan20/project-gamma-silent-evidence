@@ -253,7 +253,7 @@
     const clayRelief = makeReliefTexture(137);
     const material = (color, roughness = .9) => new THREE.MeshStandardMaterial({ color, roughness });
     // Low-cost sculpted terrain: a denser mesh with gentle natural height variation.
-    const terrainGeometry = new THREE.PlaneGeometry(260, 260, 72, 72);
+    const terrainGeometry = new THREE.PlaneGeometry(260, 260, 104, 104);
     const terrainPositions = terrainGeometry.attributes.position;
     const terrainColors = [];
     const terrainColor = new THREE.Color();
@@ -274,14 +274,14 @@
     scene.add(ground);
 
     // Dense grass accents use one instanced draw call instead of hundreds of separate meshes.
-    const grassBladeGeometry = new THREE.ConeGeometry(.045, .42, 3);
+    const grassBladeGeometry = new THREE.ConeGeometry(.04, .46, 5);
     grassBladeGeometry.translate(0, .21, 0);
     const grassBladeMaterial = new THREE.MeshStandardMaterial({ color: 0x82965a, roughness: 1 });
-    const grassInstances = new THREE.InstancedMesh(grassBladeGeometry, grassBladeMaterial, 1100);
+    const grassInstances = new THREE.InstancedMesh(grassBladeGeometry, grassBladeMaterial, 1800);
     const grassDummy = new THREE.Object3D();
     const grassColor = new THREE.Color();
     let grassCount = 0;
-    for (let i = 0; i < 1100; i++) {
+    for (let i = 0; i < 1800; i++) {
       const x = (Math.random() - .5) * 210;
       const z = (Math.random() - .5) * 210;
       // Keep the main road, house fronts and central walking route readable.
@@ -323,7 +323,7 @@
     makeRidge(-145, 27, 0x405b4c, 1.8);
 
     // Village shrubs and rocks break up the repeated tree silhouettes.
-    const shrubGeo = new THREE.IcosahedronGeometry(1, 1);
+    const shrubGeo = new THREE.IcosahedronGeometry(1, 2);
     const shrubMat = material(0x345b37);
     const rockMat = material(0x77796b);
     for (let i = 0; i < 52; i++) {
@@ -336,7 +336,7 @@
       shrub.position.set(x, .45 * scale, z);
       scene.add(shrub);
       if (i % 4 === 0) {
-        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(.6 + Math.random() * .5, 0), rockMat);
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(.6 + Math.random() * .5, 1), rockMat);
         rock.scale.y = .55;
         rock.position.set(x + 1.5, .25, z + .8);
         scene.add(rock);
@@ -458,13 +458,13 @@
     const windObjects = [];
     function createTree(x, z, scale = 1) {
       const tree = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.22 * scale, .36 * scale, 4.5 * scale, 7), material(0x59412c));
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.22 * scale, .36 * scale, 4.5 * scale, 12), material(0x59412c));
       trunk.position.y = 2.25 * scale;
       trunk.castShadow = true;
       tree.add(trunk);
 
       for (let j = 0; j < 3; j++) {
-        const crown = new THREE.Mesh(new THREE.SphereGeometry((2 - j * .18) * scale, 9, 7), material(j === 1 ? 0x315b38 : 0x3e6b3f));
+        const crown = new THREE.Mesh(new THREE.SphereGeometry((2 - j * .18) * scale, 18, 12), material(j === 1 ? 0x315b38 : 0x3e6b3f));
         crown.position.set((j - 1) * .7 * scale, 4.2 * scale + j * .6 * scale, 0);
         crown.scale.y = .85;
         crown.castShadow = true;
@@ -1106,7 +1106,8 @@
       const profiles = {
         low: { scale: .8, maxWidth: 1280, maxHeight: 720 },
         medium: { scale: 1 },
-        high: { scale: 1.25 }
+        high: { scale: 1.25 },
+        ultra: { scale: 1.5 }
       };
       const profile = profiles[qualitySelect.value] || profiles.low;
       const resolutionScale = profile.maxWidth
