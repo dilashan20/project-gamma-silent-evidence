@@ -28,6 +28,83 @@
       "license": "CC0-1.0",
       "source": "https://mint.gg/free-3d-models/coconut-palm-tree",
       "name": "Coconut Palm Tree"
+    },
+    "npcMother": {
+      "url": "https://mint.gg/api/moving-packs/free/realistic-female-character",
+      "scale": 1,
+      "rotationY": 3.141592653589793,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/realistic-female-character",
+      "name": "Realistic Female Character — animated GLB",
+      "triangles": 19404,
+      "notes": "Free animated GLB variant with 17-bone rig and 16 motions; used for Mother."
+    },
+    "npcWijeya": {
+      "url": "https://mint.gg/api/moving-packs/free/realistic-old-man",
+      "scale": 1,
+      "rotationY": 3.141592653589793,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/realistic-old-man",
+      "name": "Realistic Old Man — animated GLB",
+      "triangles": 19880,
+      "notes": "Free animated GLB variant with 17-bone rig and 16 motions; used for Wijeya."
+    },
+    "npcMerchant": {
+      "url": "https://mint.gg/api/moving-packs/free/realistic-male-character",
+      "scale": 1,
+      "rotationY": 3.141592653589793,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/realistic-male-character",
+      "name": "Realistic Male Character — animated GLB — npcMerchant",
+      "triangles": 19464,
+      "fileSize": "1.5 MB base model; animated download size not verified",
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "jump",
+        "fight",
+        "dance"
+      ],
+      "notes": "Shared CC0 animated male GLB cloned for this role to avoid duplicate network downloads."
+    },
+    "npcDinuka": {
+      "url": "https://mint.gg/api/moving-packs/free/realistic-male-character",
+      "scale": 1,
+      "rotationY": 3.141592653589793,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/realistic-male-character",
+      "name": "Realistic Male Character — animated GLB — npcDinuka",
+      "triangles": 19464,
+      "fileSize": "1.5 MB base model; animated download size not verified",
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "jump",
+        "fight",
+        "dance"
+      ],
+      "notes": "Shared CC0 animated male GLB cloned for this role to avoid duplicate network downloads."
+    },
+    "npcVillagers": {
+      "url": "https://mint.gg/api/moving-packs/free/realistic-male-character",
+      "scale": 1,
+      "rotationY": 3.141592653589793,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/realistic-male-character",
+      "name": "Realistic Male Character — animated GLB — npcVillagers",
+      "triangles": 19464,
+      "fileSize": "1.5 MB base model; animated download size not verified",
+      "animations": [
+        "idle",
+        "walk",
+        "run",
+        "jump",
+        "fight",
+        "dance"
+      ],
+      "notes": "Shared CC0 animated male GLB cloned for this role to avoid duplicate network downloads."
     }
   }
 }
