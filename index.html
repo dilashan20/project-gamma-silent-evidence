@@ -921,14 +921,24 @@
                   model.updateMatrixWorld(true);
                   const fittedBounds = new THREE.Box3().setFromObject(model);
                   const fittedCenter = fittedBounds.getCenter(new THREE.Vector3());
+                  // Center horizontally; calculate foot height after parenting below.
                   model.position.x -= fittedCenter.x;
-                  model.position.y -= fittedBounds.min.y;
                   model.position.z -= fittedCenter.z;
                 } else {
                   model.scale.setScalar(Number.isFinite(config.scale) ? config.scale : target.scale);
                 }
                 model.visible = true;
                 instance.add(model);
+                if (humanKeys.has(type)) {
+                  // GLB roots may have arbitrary pivot offsets. Align the lowest
+                  // point of the final world-space model to the actor's ground anchor.
+                  instance.updateMatrixWorld(true);
+                  model.updateMatrixWorld(true);
+                  const worldBounds = new THREE.Box3().setFromObject(model);
+                  const groundAnchor = instance.getWorldPosition(new THREE.Vector3());
+                  model.position.y += groundAnchor.y - worldBounds.min.y;
+                  instance.updateMatrixWorld(true);
+                }
                 if (type === 'player') playerVisualModel = model;
                 if (type === 'player' && gltf.animations?.length) {
                   const mixer = new THREE.AnimationMixer(model);
