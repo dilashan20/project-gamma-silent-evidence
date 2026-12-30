@@ -41,9 +41,9 @@ The runtime now creates a Three.js `AnimationMixer` for a loaded player GLB and 
 - Walk clip names are used for normal movement.
 - Run / sprint / jog clip names are used while sprinting.
 - If a rig has no matching idle clip, the character animation stops while stationary rather than running in place.
-- The existing capsule character remains visible unless the player GLB loads successfully.
+- The articulated procedural Kavindu fallback remains visible unless the player GLB loads successfully.
 
-Clip names are matched case-insensitively by keyword, so the asset does not need one exact naming convention. The model should be a skinned humanoid with walk and run clips, ideally with an idle clip too. The character model itself is still a pending asset; the animation controller is now ready for it.
+Clip names are matched case-insensitively by keyword, so the asset does not need one exact naming convention. The model should be a skinned humanoid with walk and run clips, ideally with an idle clip too. The procedural fallback now has a low-poly Sri Lankan protagonist silhouette, articulated limbs, and a lightweight walk cycle. The final custom rigged Kavindu asset is still pending.
 
 ## Candidate environment asset
 
@@ -64,3 +64,8 @@ The manifest now points the `player` slot at **Casual Walker — LOD1** from tev
 - The controller uses idle while stationary and walk while moving. Sprint currently reuses the walk clip because this asset does not publish a run clip.
 
 This is a temporary, modern-clothing prototype character, not the final visual design of Kavindu. It is deliberately lightweight for testing the character pipeline on integrated graphics. Replace it with a custom Sri Lankan village protagonist model when that asset is ready. The model is fetched from tevy's pinned external URL, not stored in this repository; if the host blocks cross-origin loading or is unavailable, the procedural capsule remains as fallback.
+
+
+## Procedural protagonist fallback
+
+When the player GLB cannot be loaded, the game displays an articulated procedural character instead of the original capsule placeholder. It uses a muted village-casual shirt, dark trousers, simple shoes, dark hair, basic facial features, and a lightweight limb-swing walk cycle. This is a performance-friendly visual placeholder, not a final high-fidelity character sculpt. The external Casual Walker GLB remains an optional asset candidate and has not been confirmed in the live browser runtime.
