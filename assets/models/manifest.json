@@ -2,21 +2,23 @@
   "version": 1,
   "models": {
     "player": {
-      "url": "https://tevy.dev/models/casual-walker/v1/lod1.glb",
+      "url": "https://mint.gg/api/moving-packs/free/realistic-male-character",
       "scale": 1,
       "rotationY": 3.141592653589793,
       "license": "CC0-1.0",
-      "source": "https://tevy.dev/models/casual-walker",
-      "name": "Casual Walker — LOD1",
-      "triangles": 8999,
-      "fileSize": "656 KB",
+      "source": "https://mint.gg/free-3d-models/realistic-male-character",
+      "name": "Realistic Male Character — animated GLB",
+      "triangles": 19464,
+      "fileSize": "1.5 MB base model; animated download size not verified",
       "animations": [
         "idle",
         "walk",
-        "wave",
-        "look_around"
+        "run",
+        "jump",
+        "fight",
+        "dance"
       ],
-      "notes": "Temporary prototype character; replace with a custom Sri Lankan village protagonist model later."
+      "notes": "Free animated GLB variant; 17-bone skeleton and 16 motions according to the model page. Temporary realistic rigged protagonist base; replace later with a custom Kavindu model."
     },
     "house": "",
     "tree": "",
