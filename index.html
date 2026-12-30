@@ -48,7 +48,7 @@
     <div id="prompt"><kbd>E</kbd> සාක්ෂිය පරීක්ෂා කරන්න</div>
     <div id="toast"></div>
     <div id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ගමන් කරන්න<br><kbd>Shift</kbd> වේගයෙන් දුවන්න<br><kbd>Mouse</kbd> කැමරාව හරවන්න · <kbd>E</kbd> අන්තර්ක්‍රියා</div>
-    <div id="status">PROTOTYPE 0.3 · WEBGL<br>මීදුම්ගම — පළමු පරීක්ෂණ ප්‍රදේශය</div>
+    <div id="status">PROTOTYPE 0.4 · WEBGL<br>මීදුම්ගම — පළමු පරීක්ෂණ ප්‍රදේශය</div>
     <div id="graphics"><label>GRAPHICS <select id="quality"><option value="low" selected>LOW · HD 4400</option><option value="medium">MEDIUM</option><option value="high">HIGH</option></select></label><span id="perf">Performance mode</span></div>
   </div>
   <div id="start"><div class="panel">
@@ -140,17 +140,66 @@
     const wallTexture = makeSurfaceTexture('#c8b99a', '#f0e5cb', 1300);
     wallTexture.repeat.set(2, 1);
     const material = (color, roughness = .9) => new THREE.MeshStandardMaterial({ color, roughness });
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ map: grassTexture, color: 0xffffff, roughness: 1 }));
+    // Low-cost sculpted terrain: a denser mesh with gentle natural height variation.
+    const terrainGeometry = new THREE.PlaneGeometry(260, 260, 72, 72);
+    const terrainPositions = terrainGeometry.attributes.position;
+    const terrainColors = [];
+    const terrainColor = new THREE.Color();
+    for (let i = 0; i < terrainPositions.count; i++) {
+      const x = terrainPositions.getX(i);
+      const z = terrainPositions.getY(i);
+      const h = Math.sin(x * .035) * .55 + Math.cos(z * .028) * .42 + Math.sin((x + z) * .021) * .3;
+      terrainPositions.setZ(i, h);
+      const shade = THREE.MathUtils.clamp(.82 + h * .09 + Math.sin(x * .12 + z * .07) * .025, .68, 1.0);
+      terrainColor.setRGB(.32 * shade, .43 * shade, .24 * shade);
+      terrainColors.push(terrainColor.r, terrainColor.g, terrainColor.b);
+    }
+    terrainGeometry.setAttribute('color', new THREE.Float32BufferAttribute(terrainColors, 3));
+    terrainGeometry.computeVertexNormals();
+    const ground = new THREE.Mesh(terrainGeometry, new THREE.MeshStandardMaterial({ map: grassTexture, vertexColors: true, roughness: 1 }));
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    // Lightweight rolling terrain for the first greybox build.
-    for (let i = 0; i < 26; i++) {
-      const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), material(i % 3 ? 0x71845a : 0x526d49));
-      hill.scale.set(7 + Math.random() * 13, 1.2 + Math.random() * 2, 7 + Math.random() * 10);
-      hill.position.set((Math.random() - .5) * 210, -1.2, (Math.random() - .5) * 210);
-      scene.add(hill);
+    // Layered distant ridges create a stronger sense of place without expensive geometry.
+    function makeRidge(z, height, color, phase) {
+      const points = [];
+      for (let i = 0; i <= 36; i++) {
+        const x = -145 + i * 8;
+        const y = height + Math.sin(i * .48 + phase) * height * .22 + Math.sin(i * .19 + phase) * height * .16;
+        points.push(new THREE.Vector3(x, y, z));
+      }
+      const shape = new THREE.Shape();
+      shape.moveTo(-145, -5);
+      points.forEach((p, i) => i ? shape.lineTo(p.x, p.y) : shape.lineTo(p.x, p.y));
+      shape.lineTo(143, -5); shape.closePath();
+      const geometry = new THREE.ShapeGeometry(shape, 36);
+      const ridge = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: 1, side: THREE.DoubleSide }));
+      ridge.position.z = z;
+      scene.add(ridge);
+    }
+    makeRidge(-125, 19, 0x536b5a, .2);
+    makeRidge(-145, 27, 0x405b4c, 1.8);
+
+    // Village shrubs and rocks break up the repeated tree silhouettes.
+    const shrubGeo = new THREE.IcosahedronGeometry(1, 1);
+    const shrubMat = material(0x345b37);
+    const rockMat = material(0x77796b);
+    for (let i = 0; i < 52; i++) {
+      const x = (Math.random() - .5) * 170;
+      const z = (Math.random() - .5) * 170;
+      if (Math.abs(x) < 10 && z < 45 && z > -100) continue;
+      const shrub = new THREE.Mesh(shrubGeo, shrubMat);
+      const scale = .45 + Math.random() * .9;
+      shrub.scale.set(scale * 1.25, scale * .65, scale);
+      shrub.position.set(x, .45 * scale, z);
+      scene.add(shrub);
+      if (i % 4 === 0) {
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(.6 + Math.random() * .5, 0), rockMat);
+        rock.scale.y = .55;
+        rock.position.set(x + 1.5, .25, z + .8);
+        scene.add(rock);
+      }
     }
 
     const road = new THREE.Mesh(new THREE.PlaneGeometry(12, 190), new THREE.MeshStandardMaterial({ map: roadTexture, color: 0xffffff, roughness: 1 }));
@@ -221,6 +270,70 @@
       const z = (Math.random() - .5) * 180;
       if (Math.abs(x) < 9 && z < 45 && z > -100) x += Math.sign(x || 1) * 15;
       createTree(x, z, .7 + Math.random() * .8);
+    }
+
+    // Coconut palms add a recognisably tropical Sri Lankan village silhouette.
+    function createPalm(x, z, scale = 1) {
+      const palm = new THREE.Group();
+      const trunkCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0), new THREE.Vector3(.12 * scale, 2.2 * scale, 0),
+        new THREE.Vector3(.32 * scale, 4.4 * scale, .05 * scale), new THREE.Vector3(.48 * scale, 6.1 * scale, .08 * scale)
+      ]);
+      const trunk = new THREE.Mesh(new THREE.TubeGeometry(trunkCurve, 10, .22 * scale, 5, false), material(0x725238));
+      palm.add(trunk);
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f653c, side: THREE.DoubleSide, roughness: .92 });
+      for (let j = 0; j < 7; j++) {
+        const angle = j / 7 * Math.PI * 2;
+        const leaf = new THREE.Group();
+        leaf.rotation.y = angle;
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(.035 * scale, .07 * scale, 3.1 * scale, 4), material(0x8b7546));
+        stem.rotation.x = Math.PI / 2.7;
+        stem.position.set(0, 6.05 * scale, 1.15 * scale);
+        leaf.add(stem);
+        const blade = new THREE.Mesh(new THREE.ConeGeometry(.48 * scale, 3.2 * scale, 5), leafMat);
+        blade.rotation.x = Math.PI / 2;
+        blade.position.set(0, 5.65 * scale, 2.5 * scale);
+        blade.scale.set(1, .45, 1);
+        leaf.add(blade);
+        palm.add(leaf);
+      }
+      palm.position.set(x, 0, z);
+      scene.add(palm);
+    }
+    [[-52,-18,1.1],[48,-48,1.25],[55,20,.95],[-58,38,1.2],[12,-82,1.15],[-8,52,.9]].forEach(p => createPalm(...p));
+
+    // Small rice-field irrigation plots and water channels in the village outskirts.
+    const waterMat = new THREE.MeshStandardMaterial({ color: 0x547f79, metalness: .12, roughness: .22, transparent: true, opacity: .82 });
+    const fieldMat = material(0x71834a);
+    for (let i = 0; i < 4; i++) {
+      const field = new THREE.Mesh(new THREE.PlaneGeometry(18 + (i % 2) * 5, 11), fieldMat);
+      field.rotation.x = -Math.PI / 2;
+      field.position.set(-68 + i * 23, -.05, -65 - (i % 2) * 14);
+      scene.add(field);
+      const water = new THREE.Mesh(new THREE.PlaneGeometry(17.5 + (i % 2) * 5, 10.5), waterMat);
+      water.rotation.x = -Math.PI / 2;
+      water.position.set(-68 + i * 23, -.015, -65 - (i % 2) * 14);
+      scene.add(water);
+      const bundMat = material(0x5e7042);
+      for (const edge of [-5.6, 5.6]) {
+        const bund = new THREE.Mesh(new THREE.BoxGeometry(18 + (i % 2) * 5, .28, .45), bundMat);
+        bund.position.set(-68 + i * 23, .08, -65 - (i % 2) * 14 + edge);
+        scene.add(bund);
+      }
+    }
+
+    // Weathered utility poles and fine overhead wires along the main road.
+    const poleMat = material(0x594a38);
+    for (const z of [-78, -42, -6, 30, 66]) {
+      const pole = new THREE.Group();
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(.12, .17, 7.2, 6), poleMat);
+      post.position.y = 3.6;
+      pole.add(post);
+      const cross = new THREE.Mesh(new THREE.BoxGeometry(2.2, .13, .16), poleMat);
+      cross.position.y = 6.55;
+      pole.add(cross);
+      pole.position.set(8, 0, z);
+      scene.add(pole);
     }
 
     // Temporary player mesh; a rigged character will replace this in a later phase.
@@ -345,7 +458,7 @@
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(innerWidth, innerHeight);
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+      renderer.setPixelRatio(Math.min(devicePixelRatio, qualitySelect.value === 'high' ? 1.25 : qualitySelect.value === 'medium' ? 1 : .8));
     });
   </script>
 </body>
