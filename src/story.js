@@ -254,16 +254,22 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
     { p: [56, 0, -92], c: 0x53604d, r: 2.0, s: .16, ph: 1.7 },
     { p: [-48, 0, 88], c: 0x765e4b, r: 2.2, s: .14, ph: 3.7 }
   ];
-  const ambientActors = villagerSpawns.map((spawn, index) => ({
-    object: makeNpc(index % 4 === 0 ? "ගම්වැසියා" : "ගම්වැසියා", spawn.p, spawn.c),
-    home: [spawn.p[0], spawn.p[2]],
-    radius: spawn.r,
-    speed: spawn.s,
-    phase: spawn.ph,
-    baseScale: .94 + (index % 5) * .03
-  }));
+  const ambientActors = villagerSpawns.map((spawn, index) => {
+    const isFemale = index % 2 === 1;
+    const modelKey = isFemale ? "npcFemaleVillagers" : "npcVillagers";
+    const label = isFemale ? "ගම්වැසි කාන්තාව" : "ගම්වැසි පුද්ගලයා";
+    return {
+      object: makeNpc(label, spawn.p, spawn.c, modelKey),
+      home: [spawn.p[0], spawn.p[2]],
+      radius: spawn.r,
+      speed: spawn.s,
+      phase: spawn.ph,
+      baseScale: .94 + (index % 5) * .03
+    };
+  });
   ambientActors.forEach(actor => actor.object.scale.setScalar(actor.baseScale));
-  npcModelTargets.npcVillagers = ambientActors.map(actor => actor.object);
+  npcModelTargets.npcVillagers = ambientActors.filter((actor, index) => index % 2 === 0).map(actor => actor.object);
+  npcModelTargets.npcFemaleVillagers = ambientActors.filter((actor, index) => index % 2 === 1).map(actor => actor.object);
 
   function makeMarker(id) {
     if (id === "phone") {
