@@ -469,18 +469,18 @@
         const response = await fetch('./assets/models/manifest.json', { cache: 'no-cache' });
         if (!response.ok) throw new Error(`Manifest HTTP ${response.status}`);
         const manifest = await response.json();
-        const entries = Object.entries(manifest.models || {}).filter(([, path]) => typeof path === 'string' && path.trim());
+        const entries = Object.entries(manifest.models || {}).map(([type, value]) => [type, typeof value === 'string' ? { url: value } : value]).filter(([, config]) => config && typeof config.url === 'string' && config.url.trim());
         if (!entries.length) {
           glbStatus.textContent = 'GLB PIPELINE READY · ADD MODELS TO MANIFEST';
           return;
         }
         let loaded = 0;
         let failed = 0;
-        await Promise.all(entries.map(async ([type, path]) => {
+        await Promise.all(entries.map(async ([type, config]) => {
           const target = glbTargets[type];
           if (!target) return;
           try {
-            const gltf = await gltfLoader.loadAsync(new URL(path, document.baseURI).href);
+            const gltf = await gltfLoader.loadAsync(new URL(config.url, document.baseURI).href);
             const source = gltf.scene;
             source.traverse(node => {
               if (node.isMesh) {
@@ -501,7 +501,7 @@
               const fallbackMeshes = [];
               instance.traverse(node => { if (node.isMesh) fallbackMeshes.push(node); });
               const model = cloneSkeleton(source);
-              model.scale.setScalar(target.scale);
+              model.scale.setScalar(Number.isFinite(config.scale) ? config.scale : target.scale);
               model.position.copy(target.offset);
               instance.add(model);
               // Hide all placeholder meshes only after the real asset loaded.
