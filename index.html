@@ -97,8 +97,39 @@
     import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x9aa99b);
-    scene.fog = new THREE.FogExp2(0x9aa99b, .009);
+    // Hand-painted procedural sky: layered tropical haze, soft cloud banks and a warm sun.
+    // This is a single background texture, so it adds atmosphere without extra draw calls.
+    function createVillageSky() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024; canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      const sky = ctx.createLinearGradient(0, 0, 0, 512);
+      sky.addColorStop(0, '#536f83');
+      sky.addColorStop(.42, '#9bb2b0');
+      sky.addColorStop(.72, '#d5c6a4');
+      sky.addColorStop(1, '#e5cda5');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, 1024, 512);
+      const sunGlow = ctx.createRadialGradient(735, 220, 8, 735, 220, 175);
+      sunGlow.addColorStop(0, 'rgba(255,239,197,.75)');
+      sunGlow.addColorStop(.24, 'rgba(255,225,174,.24)');
+      sunGlow.addColorStop(1, 'rgba(255,225,174,0)');
+      ctx.fillStyle = sunGlow; ctx.fillRect(520, 20, 430, 400);
+      ctx.fillStyle = 'rgba(255,242,211,.68)';
+      ctx.beginPath(); ctx.arc(735, 220, 22, 0, Math.PI * 2); ctx.fill();
+      // Broad soft cloud forms, painted into the background rather than rendered as geometry.
+      for (let i = 0; i < 22; i++) {
+        const x = (i * 173 + 61) % 1180 - 80;
+        const y = 75 + (i * 47) % 190;
+        const w = 65 + (i * 29) % 110;
+        ctx.fillStyle = i % 3 ? 'rgba(244,239,220,.10)' : 'rgba(255,246,222,.16)';
+        ctx.beginPath(); ctx.ellipse(x, y, w, 10 + (i % 5) * 4, -.04, 0, Math.PI * 2); ctx.fill();
+      }
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      return texture;
+    }
+    scene.background = createVillageSky();
+    scene.fog = new THREE.FogExp2(0xb4b6a4, .008);
 
     const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .1, 450);
     const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -220,6 +251,35 @@
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
+
+    // Dense grass accents use one instanced draw call instead of hundreds of separate meshes.
+    const grassBladeGeometry = new THREE.ConeGeometry(.045, .42, 3);
+    grassBladeGeometry.translate(0, .21, 0);
+    const grassBladeMaterial = new THREE.MeshStandardMaterial({ color: 0x82965a, roughness: 1 });
+    const grassInstances = new THREE.InstancedMesh(grassBladeGeometry, grassBladeMaterial, 520);
+    const grassDummy = new THREE.Object3D();
+    const grassColor = new THREE.Color();
+    let grassCount = 0;
+    for (let i = 0; i < 520; i++) {
+      const x = (Math.random() - .5) * 210;
+      const z = (Math.random() - .5) * 210;
+      // Keep the main road, house fronts and central walking route readable.
+      if (Math.abs(x) < 7 && z > -105 && z < 80) continue;
+      if (Math.abs(x + 20) < 7 && Math.abs(z + 10) < 7) continue;
+      if (Math.abs(x - 20) < 7 && Math.abs(z + 34) < 7) continue;
+      const h = Math.sin(x * .035) * .55 + Math.cos(z * .028) * .42 + Math.sin((x + z) * .021) * .3;
+      grassDummy.position.set(x, h + .08, z);
+      grassDummy.rotation.set((Math.random() - .5) * .18, Math.random() * Math.PI, (Math.random() - .5) * .18);
+      const scale = .55 + Math.random() * .85;
+      grassDummy.scale.set(scale, scale, scale);
+      grassDummy.updateMatrix();
+      grassInstances.setMatrixAt(grassCount, grassDummy.matrix);
+      grassColor.setHSL(.22 + Math.random() * .055, .25 + Math.random() * .18, .34 + Math.random() * .16);
+      grassInstances.setColorAt(grassCount, grassColor);
+      grassCount++;
+    }
+    grassInstances.count = grassCount;
+    scene.add(grassInstances);
 
     // Layered distant ridges create a stronger sense of place without expensive geometry.
     function makeRidge(z, height, color, phase) {
