@@ -425,22 +425,60 @@
       scene.add(pole);
     }
 
-    // Temporary player mesh; a rigged character can replace this through the GLB manifest.
+    // Procedural Kavindu fallback: locally styled, articulated low-poly character.
+    // A future custom rigged GLB can replace these meshes without changing the controller.
     const player = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(.48, 1.05, 4, 8), material(0x293c3b));
-    body.position.y = 1.25;
-    body.castShadow = true;
-    player.add(body);
-
-    const head = new THREE.Mesh(new THREE.SphereGeometry(.34, 12, 10), material(0x9a684b));
-    head.position.y = 2.2;
-    head.castShadow = true;
-    player.add(head);
-
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(.35, 10, 8), material(0x171a18));
-    hair.scale.set(1, .55, 1);
-    hair.position.y = 2.42;
-    player.add(hair);
+    const skinMat = material(0x986747, .88);
+    const shirtMat = material(0x58634d, .94);
+    const shirtDarkMat = material(0x414c3b, .96);
+    const trouserMat = material(0x292f31, .94);
+    const shoeMat = material(0x342a22, .9);
+    const hairMat = material(0x171816, .96);
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x17120e, roughness: .5 });
+    const addPart = (parent, geometry, mat, position, scale) => {
+      const mesh = new THREE.Mesh(geometry, mat);
+      mesh.position.set(...position);
+      if (scale) mesh.scale.set(...scale);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    };
+    const torso = new THREE.Group();
+    torso.position.y = 1.35;
+    player.add(torso);
+    addPart(torso, new THREE.CapsuleGeometry(.39, .72, 4, 8), shirtMat, [0, .05, 0], [1, 1, .82]);
+    addPart(torso, new THREE.BoxGeometry(.12, .54, .035), shirtDarkMat, [0, .02, -.326]);
+    // Collar and understated shirt seams.
+    addPart(torso, new THREE.BoxGeometry(.28, .09, .2), shirtDarkMat, [0, .48, 0]);
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 2.16, 0);
+    player.add(headPivot);
+    addPart(headPivot, new THREE.SphereGeometry(.31, 12, 10), skinMat, [0, 0, 0], [.92, 1.08, .9]);
+    addPart(headPivot, new THREE.SphereGeometry(.325, 12, 8), hairMat, [0, .18, -.035], [1.02, .55, 1]);
+    addPart(headPivot, new THREE.BoxGeometry(.34, .12, .19), hairMat, [0, .23, .11]);
+    addPart(headPivot, new THREE.SphereGeometry(.055, 8, 6), skinMat, [-.31, -.02, 0], [1, 1.1, .7]);
+    addPart(headPivot, new THREE.SphereGeometry(.055, 8, 6), skinMat, [.31, -.02, 0], [1, 1.1, .7]);
+    addPart(headPivot, new THREE.SphereGeometry(.027, 6, 5), eyeMat, [-.105, .025, .275]);
+    addPart(headPivot, new THREE.SphereGeometry(.027, 6, 5), eyeMat, [.105, .025, .275]);
+    const makeLimb = (x, y, length, radius, mat, isArm) => {
+      const pivot = new THREE.Group();
+      pivot.position.set(x, y, 0);
+      player.add(pivot);
+      const geo = new THREE.CapsuleGeometry(radius, length - radius * 2, 3, 7);
+      addPart(pivot, geo, mat, [0, -length * .48, 0]);
+      if (isArm) addPart(pivot, new THREE.SphereGeometry(radius * .78, 8, 6), skinMat, [0, -length + .02, .015]);
+      return pivot;
+    };
+    const leftArm = makeLimb(-.47, 1.72, .78, .145, shirtMat, true);
+    const rightArm = makeLimb(.47, 1.72, .78, .145, shirtMat, true);
+    const leftLeg = makeLimb(-.19, .92, .88, .17, trouserMat, false);
+    const rightLeg = makeLimb(.19, .92, .88, .17, trouserMat, false);
+    addPart(player, new THREE.BoxGeometry(.28, .13, .43), shoeMat, [-.19, .09, .035]);
+    addPart(player, new THREE.BoxGeometry(.28, .13, .43), shoeMat, [.19, .09, .035]);
+    // Small belt line and shirt hem help the silhouette read at gameplay distance.
+    addPart(torso, new THREE.BoxGeometry(.68, .07, .48), trouserMat, [0, -.43, 0]);
+    const proceduralRig = { torso, headPivot, leftArm, rightArm, leftLeg, rightLeg };
     player.position.set(0, 0, 18);
     scene.add(player);
 
@@ -614,6 +652,18 @@
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), .04);
       for (const controller of playerAnimationControllers) controller.mixer.update(dt);
+
+      // Lightweight procedural walk cycle remains active whenever the GLB fallback is visible.
+      const isMoving = !!(keys.w || keys.a || keys.s || keys.d);
+      const gait = isMoving ? clock.elapsedTime * (keys.shift ? 11 : 7) : 0;
+      const swing = isMoving ? Math.sin(gait) * .48 : 0;
+      const idleBreath = Math.sin(clock.elapsedTime * 1.7) * .018;
+      proceduralRig.leftLeg.rotation.x = swing;
+      proceduralRig.rightLeg.rotation.x = -swing;
+      proceduralRig.leftArm.rotation.x = -swing * .72;
+      proceduralRig.rightArm.rotation.x = swing * .72;
+      proceduralRig.torso.position.y = 1.35 + idleBreath + (isMoving ? Math.abs(Math.sin(gait * 2)) * .025 : 0);
+      proceduralRig.headPivot.rotation.x = isMoving ? -.025 : Math.sin(clock.elapsedTime * .65) * .012;
 
       if (started) {
         const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
