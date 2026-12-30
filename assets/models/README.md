@@ -74,3 +74,8 @@ When the player GLB cannot be loaded, the game displays an articulated procedura
 ## Kavindu fallback character refinement
 
 The procedural fallback has been refined with a short layered hairstyle, subtle facial features, an open-collar village-casual shirt with placket/buttons and chest pockets, dark trousers, and shoes parented to the leg pivots. Its movement now includes counter-swinging arms and legs, a small forward lean while walking/running, a light run bounce, and subtle idle head motion. This remains a stylized prototype; a bespoke high-detail skinned character and authored animation set are still needed for final quality.
+
+
+## Fine character detail pass
+
+Added simple hands with individual finger shapes, wrist cuffs, trouser side seams and knee detail, plus shoe uppers and lace marks. Shoe details are parented to the leg pivots so they move with the walk cycle. These are lightweight procedural details intended to improve the prototype silhouette; they are not a substitute for a high-resolution sculpt, authored textures, or motion-captured animation.
