@@ -803,9 +803,19 @@
     }
 
     glbTargets.player = { object: player, scale: 1, offset: new THREE.Vector3(0, 0, 0) };
-    glbTargets.realCar.objects.push(...villageVehicles.filter((_, index) => vehicleSpecs[index].type === 'car'));
-    glbTargets.realCat.objects.push(...animalActors.filter(actor => actor.kind === 'cat').map(actor => actor.object));
-    glbTargets.realPigeon.objects.push(...animalActors.filter(actor => actor.kind === 'pigeon').map(actor => actor.object));
+    // Bind every parked vehicle and all 30 animal species to dedicated realistic GLB slots.
+    // Procedural meshes stay visible only as a failure-safe until the matching GLB arrives.
+    villageVehicles.forEach((object, index) => {
+      const type = vehicleSpecs[index].type;
+      const key = type === 'car' ? 'realCar' : `vehicle_${type}`;
+      glbTargets[key] ||= { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) };
+      glbTargets[key].objects.push(object);
+    });
+    animalActors.forEach(actor => {
+      const key = `animal_${actor.kind.replace(/[^a-z0-9]+/gi, '_').toLowerCase()}`;
+      glbTargets[key] ||= { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) };
+      glbTargets[key].objects.push(actor.object);
+    });
 
     function registerGlbTarget(type, object) {
       if (glbTargets[type]?.objects) glbTargets[type].objects.push(object);
