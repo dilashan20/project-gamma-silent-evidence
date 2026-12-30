@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="si">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101713">
+  <meta name="description" content="THE LAST CLUE — A Sri Lankan open-world crime mystery. Every Secret Leaves a Clue.">
+  <title>THE LAST CLUE — අවසන් හෝඩුවාව</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,system-ui,"Noto Sans Sinhala",sans-serif}
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101713}
+    canvas{display:block;width:100%;height:100%}
+    #hud{position:fixed;inset:0;pointer-events:none;color:#f5f2e9;text-shadow:0 2px 12px #000}
+    #brand{position:absolute;top:22px;left:24px;letter-spacing:.2em;font-size:10px;color:#d7c9a2}
+    #brand strong{display:block;font-size:21px;letter-spacing:.12em;color:#fff;margin-top:5px}
+    #brand span{display:block;margin-top:5px;font-size:9px;letter-spacing:.16em;color:#c4b58d}
+    #mission{position:absolute;top:22px;right:24px;text-align:right;background:#0b100dd9;border:1px solid #ffffff20;border-radius:10px;padding:12px 15px;max-width:280px}
+    #mission small{color:#c8b77f;letter-spacing:.12em}
+    #mission div{font-size:13px;margin-top:5px}
+    #prompt{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);background:#080d0bd9;border:1px solid #ffffff30;padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;white-space:nowrap}
+    #toast{position:absolute;left:50%;top:22%;transform:translate(-50%,-10px);background:#101713ef;border:1px solid #d6c18a66;padding:14px 18px;border-radius:9px;max-width:min(90vw,480px);text-align:center;opacity:0;transition:.25s;font-size:14px}
+    #toast.show{opacity:1;transform:translate(-50%,0)}
+    #help{position:absolute;left:24px;bottom:22px;background:#0b100dc9;border:1px solid #ffffff20;border-radius:9px;padding:10px 13px;font-size:11px;line-height:1.8;color:#d6d4ca}
+    #status{position:absolute;right:24px;bottom:22px;font-size:11px;color:#c7c2b2;text-align:right}
+    kbd{font:inherit;border:1px solid #ffffff55;border-radius:4px;padding:1px 5px;background:#ffffff12;color:#fff}
+    #start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#07100bd9,#07100b9c),radial-gradient(ellipse at center,#355141,#0a100d);z-index:5;color:white;text-align:center;padding:24px}
+    #start .panel{max-width:600px}
+    #start .eyebrow{font-size:10px;letter-spacing:.3em;color:#d6c18a}
+    #start h1{font-size:clamp(36px,8vw,76px);font-weight:600;letter-spacing:.1em;margin:18px 0 5px}
+    #start .si{font-size:21px;color:#e1d8c2}
+    #start .tagline{font-size:12px;letter-spacing:.18em;color:#d6c18a;margin-top:16px}
+    #start p{font-size:13px;color:#c3c8c1;line-height:1.9}
+    button{margin-top:18px;border:1px solid #d6c18a;background:#b99d60;color:#10140f;padding:12px 24px;border-radius:5px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+    button:hover{background:#d7bf85}
+    @media(max-width:600px){#brand{top:14px;left:14px}#brand strong{font-size:16px}#mission{top:14px;right:14px;max-width:185px;padding:9px 10px}#help{left:12px;bottom:12px}#status{right:12px;bottom:12px}#prompt{bottom:112px}}
+  </style>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+  <div id="hud">
+    <div id="brand">A SRI LANKAN CRIME MYSTERY<strong>THE LAST CLUE</strong><span>EVERY SECRET LEAVES A CLUE</span></div>
+    <div id="mission"><small>CHAPTER 01 · නැවත පැමිණීම</small><div id="objective">පැරණි නිවස අසල ඇති සාක්ෂිය පරීක්ෂා කරන්න.</div></div>
+    <div id="prompt"><kbd>E</kbd> සාක්ෂිය පරීක්ෂා කරන්න</div>
+    <div id="toast"></div>
+    <div id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ගමන් කරන්න<br><kbd>Mouse</kbd> කැමරාව හරවන්න · <kbd>E</kbd> අන්තර්ක්‍රියා</div>
+    <div id="status">PROTOTYPE 0.2 · WEBGL<br>මීදුම්ගම — පළමු පරීක්ෂණ ප්‍රදේශය</div>
+  </div>
+  <div id="start"><div class="panel">
+    <div class="eyebrow">A SRI LANKAN CINEMATIC CRIME MYSTERY</div>
+    <h1>THE LAST CLUE</h1>
+    <div class="si">අවසන් හෝඩුවාව</div>
+    <div class="tagline">EVERY SECRET LEAVES A CLUE.</div>
+    <p>මීදුම්ගමට කවිඳු නැවත පැමිණ ඇත. ඔහුගේ පියාගේ පැරණි නිවස අසල සැඟවුණු දෙයක් තිබේ.<br>මෙය පළමු playable environment prototype එකයි.</p>
+    <button id="begin">ගමට ඇතුළු වන්න</button>
+  </div></div>
+  <script type="module">
+    import * as THREE from 'three';
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x9aa99b);
+    scene.fog = new THREE.FogExp2(0x9aa99b, .012);
+
+    const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .1, 450);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xdce8e2, 0x46513b, 2));
+    const sun = new THREE.DirectionalLight(0xffe3b4, 2.5);
+    sun.position.set(-35, 55, 25);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -70;
+    sun.shadow.camera.right = 70;
+    sun.shadow.camera.top = 70;
+    sun.shadow.camera.bottom = -70;
+    scene.add(sun);
+
+    const material = (color, roughness = .9) => new THREE.MeshStandardMaterial({ color, roughness });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), material(0x657d4c));
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Lightweight rolling terrain for the first greybox build.
+    for (let i = 0; i < 26; i++) {
+      const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), material(i % 3 ? 0x71845a : 0x526d49));
+      hill.scale.set(7 + Math.random() * 13, 1.2 + Math.random() * 2, 7 + Math.random() * 10);
+      hill.position.set((Math.random() - .5) * 210, -1.2, (Math.random() - .5) * 210);
+      scene.add(hill);
+    }
+
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(12, 190), material(0x77766a));
+    road.rotation.x = -Math.PI / 2;
+    road.position.set(0, .025, -28);
+    scene.add(road);
+
+    const path = new THREE.Mesh(new THREE.PlaneGeometry(70, 5), material(0x897e68));
+    path.rotation.x = -Math.PI / 2;
+    path.position.set(-23, .03, -6);
+    scene.add(path);
+
+    function createHouse(x, z, scale = 1, roofColor = 0x604638) {
+      const group = new THREE.Group();
+      const walls = new THREE.Mesh(new THREE.BoxGeometry(9 * scale, 4.2 * scale, 7 * scale), material(0xd1c5a8));
+      walls.position.y = 2.1 * scale;
+      walls.castShadow = true;
+      walls.receiveShadow = true;
+      group.add(walls);
+
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(7.1 * scale, 3 * scale, 4), material(roofColor));
+      roof.rotation.y = Math.PI / 4;
+      roof.position.y = 5.5 * scale;
+      roof.scale.z = .75;
+      roof.castShadow = true;
+      group.add(roof);
+
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.2 * scale, 2.4 * scale, .15), material(0x493326));
+      door.position.set(0, 1.2 * scale, 3.58 * scale);
+      group.add(door);
+
+      for (const wx of [-2.8, 2.8]) {
+        const windowMesh = new THREE.Mesh(new THREE.BoxGeometry(1.2 * scale, 1.1 * scale, .12), material(0x34464a, .4));
+        windowMesh.position.set(wx * scale, 2.3 * scale, 3.58 * scale);
+        group.add(windowMesh);
+      }
+      group.position.set(x, 0, z);
+      scene.add(group);
+      return group;
+    }
+
+    createHouse(-20, -10, 1.1, 0x584438);
+    createHouse(20, -34, .9, 0x57473b);
+    createHouse(-30, -55, .85, 0x594638);
+    createHouse(31, 12, .95, 0x66503d);
+    createHouse(-42, 20, .8, 0x584638);
+
+    function createTree(x, z, scale = 1) {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.22 * scale, .36 * scale, 4.5 * scale, 7), material(0x59412c));
+      trunk.position.y = 2.25 * scale;
+      trunk.castShadow = true;
+      tree.add(trunk);
+
+      for (let j = 0; j < 3; j++) {
+        const crown = new THREE.Mesh(new THREE.SphereGeometry((2 - j * .18) * scale, 9, 7), material(j === 1 ? 0x315b38 : 0x3e6b3f));
+        crown.position.set((j - 1) * .7 * scale, 4.2 * scale + j * .6 * scale, 0);
+        crown.scale.y = .85;
+        crown.castShadow = true;
+        tree.add(crown);
+      }
+      tree.position.set(x, 0, z);
+      scene.add(tree);
+    }
+
+    for (let i = 0; i < 65; i++) {
+      let x = (Math.random() - .5) * 170;
+      const z = (Math.random() - .5) * 180;
+      if (Math.abs(x) < 9 && z < 45 && z > -100) x += Math.sign(x || 1) * 15;
+      createTree(x, z, .7 + Math.random() * .8);
+    }
+
+    // Temporary player mesh; a rigged character will replace this in a later phase.
+    const player = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(.48, 1.05, 4, 8), material(0x293c3b));
+    body.position.y = 1.25;
+    body.castShadow = true;
+    player.add(body);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.34, 12, 10), material(0x9a684b));
+    head.position.y = 2.2;
+    head.castShadow = true;
+    player.add(head);
+
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(.35, 10, 8), material(0x171a18));
+    hair.scale.set(1, .55, 1);
+    hair.position.y = 2.42;
+    player.add(hair);
+    player.position.set(0, 0, 18);
+    scene.add(player);
+
+    // First evidence point beside the old family home.
+    const evidence = new THREE.Group();
+    const evidenceBox = new THREE.Mesh(new THREE.BoxGeometry(.8, .5, .6), material(0x4a3020));
+    evidenceBox.position.y = .35;
+    evidence.add(evidenceBox);
+
+    const glow = new THREE.PointLight(0xe9c77c, 2, 7);
+    glow.position.y = 1.4;
+    evidence.add(glow);
+    evidence.position.set(-15, 0, -4);
+    scene.add(evidence);
+
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.75, .045, 8, 24), new THREE.MeshBasicMaterial({ color: 0xe8c77b }));
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = .08;
+    evidence.add(ring);
+
+    const keys = {};
+    addEventListener('keydown', event => {
+      keys[event.key.toLowerCase()] = true;
+      if (event.key.toLowerCase() === 'e') interact();
+    });
+    addEventListener('keyup', event => keys[event.key.toLowerCase()] = false);
+
+    let yaw = 0;
+    let pitch = .28;
+    let started = false;
+    let found = false;
+
+    const prompt = document.getElementById('prompt');
+    const toast = document.getElementById('toast');
+
+    renderer.domElement.addEventListener('click', () => {
+      if (started) renderer.domElement.requestPointerLock?.();
+    });
+
+    document.addEventListener('mousemove', event => {
+      if (document.pointerLockElement === renderer.domElement) {
+        yaw -= event.movementX * .0025;
+        pitch = Math.max(-.05, Math.min(.7, pitch + event.movementY * .0018));
+      }
+    });
+
+    function interact() {
+      if (!started || found || player.position.distanceTo(evidence.position) >= 3.6) return;
+      found = true;
+      document.getElementById('objective').textContent = 'පළමු සාක්ෂිය හමුවිය. පැරණි දුරකථනය පරීක්ෂා කරන්න.';
+      toast.innerHTML = '<b>සාක්ෂිය හමුවිය</b><br>පැරණි දුරකථනයක් සහ දිනුකගේ නම ලියූ කඩදාසියක්...';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 4200);
+    }
+
+    document.getElementById('begin').onclick = () => {
+      started = true;
+      document.getElementById('start').style.display = 'none';
+    };
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), .04);
+
+      if (started) {
+        const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+        const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+        const move = new THREE.Vector3();
+
+        if (keys.w) move.add(forward);
+        if (keys.s) move.sub(forward);
+        if (keys.d) move.add(right);
+        if (keys.a) move.sub(right);
+
+        if (move.lengthSq() > 0) {
+          move.normalize();
+          player.position.addScaledVector(move, dt * 7);
+          player.rotation.y = Math.atan2(-move.x, -move.z);
+        }
+
+        player.position.x = THREE.MathUtils.clamp(player.position.x, -105, 105);
+        player.position.z = THREE.MathUtils.clamp(player.position.z, -105, 105);
+
+        const target = player.position.clone().add(new THREE.Vector3(0, 2.1, 0));
+        const offset = new THREE.Vector3(Math.sin(yaw) * 8, 3.2 + pitch * 5, Math.cos(yaw) * 8);
+        camera.position.lerp(target.clone().add(offset), 1 - Math.exp(-dt * 5));
+        camera.lookAt(target);
+
+        const nearEvidence = player.position.distanceTo(evidence.position) < 3.6;
+        prompt.style.opacity = nearEvidence && !found ? '1' : '0';
+        evidence.rotation.y += dt * .45;
+        ring.rotation.z += dt * .8;
+        sun.position.x = Math.sin(clock.elapsedTime * .025) * 35 - 25;
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    });
+  </script>
+</body>
+</html>
