@@ -161,9 +161,11 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
   journalButton.id = "journal-open";
   journalButton.type = "button";
   journalButton.textContent = "CASE FILE · J";
+  journalButton.style.display = "none";
   document.body.appendChild(journalButton);
+  let campaignStarted = false;
   const closeJournal = () => journal.classList.remove("open");
-  const toggleJournal = () => journal.classList.toggle("open");
+  const toggleJournal = () => { if (campaignStarted && !cutsceneOpen) journal.classList.toggle("open"); };
   journalButton.addEventListener("click", toggleJournal);
   journal.querySelector(".journal-close").addEventListener("click", closeJournal);
   journal.addEventListener("click", event => { if (event.target === journal) closeJournal(); });
@@ -283,6 +285,8 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
   });
 
   function start() {
+    campaignStarted = true;
+    journalButton.style.display = "block";
     if (localStorage.getItem("tlc-intro-seen") !== "true") {
       openCutscene([
         ["කථකයා", "මීදුම්ගම. කවිඳුගේ ළමා කාලය ගෙවුණු ගම. පියාගේ හදිසි මරණයෙන් පසු ඔහු නැවත පැමිණෙයි.", "Meedumgama. The village where Kavindu grew up. After his father's sudden death, he returns."],
