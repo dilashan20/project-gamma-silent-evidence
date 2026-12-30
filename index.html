@@ -336,7 +336,11 @@
     const glbTargets = {
       house: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) },
       tree: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) },
-      palm: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) }
+      palm: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) },
+      tree: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) },
+      realCar: { objects: [], scale: 1.7, offset: new THREE.Vector3(0, 0, 0) },
+      realCat: { objects: [], scale: .55, offset: new THREE.Vector3(0, 0, 0) },
+      realPigeon: { objects: [], scale: .16, offset: new THREE.Vector3(0, 0, 0) }
     };
 
     // Detailed Sri Lankan village house kit: layered roof, veranda, framed openings and a raised plinth.
@@ -551,6 +555,7 @@
       group.position.set(spec.x,0,spec.z);group.rotation.y=spec.yaw;vehicleRoot.add(group);return group;
     }
     const villageVehicles=vehicleSpecs.map(buildVehicle);
+    // Upgrade selected showcase props with textured CC0 GLBs; keep procedural fallbacks until load succeeds.
 
     // Thirty distinct animal species, represented by lightweight species-specific 3D silhouettes.
     const animalRoot=new THREE.Group();scene.add(animalRoot);
@@ -793,6 +798,9 @@
     }
 
     glbTargets.player = { object: player, scale: 1, offset: new THREE.Vector3(0, 0, 0) };
+    glbTargets.realCar.objects.push(...villageVehicles.filter((_, index) => vehicleSpecs[index].type === 'car'));
+    glbTargets.realCat.objects.push(...animalActors.filter(actor => actor.kind === 'cat').map(actor => actor.object));
+    glbTargets.realPigeon.objects.push(...animalActors.filter(actor => actor.kind === 'pigeon').map(actor => actor.object));
 
     function registerGlbTarget(type, object) {
       if (glbTargets[type]?.objects) glbTargets[type].objects.push(object);
@@ -830,7 +838,9 @@
                 }
               }
             });
-            const instances = target.objects?.length ? target.objects : [target.object];
+            const instances = target.objects?.length
+              ? (type === 'tree' ? target.objects.slice(0, 2) : target.objects)
+              : [target.object];
             for (const instance of instances) {
               if (!instance) continue;
               const fallbackMeshes = [];
