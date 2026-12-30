@@ -6,7 +6,7 @@ A Sri Lankan open-world crime mystery and life-simulation game.
 
 ## First playable prototype
 
-This repository currently contains the first greybox environment prototype. It demonstrates a small fictional Sri Lankan village, third-person movement, a follow camera, atmospheric fog and lighting, and one evidence interaction.
+This repository contains an early playable browser build of a Sri Lankan village mystery. It now includes an eight-mission Sinhala-first story campaign, English subtitles, cinematic dialogue cards, NPC interaction points, and locally saved campaign progress alongside the third-person village exploration prototype.
 
 ### Run locally
 
@@ -31,9 +31,9 @@ Then visit `http://localhost:8000`.
 
 ## Current prototype scope
 
-The renderer now includes selectable Low / Medium / High profiles. Low is the default and reduces render resolution while disabling real-time shadows for older integrated GPUs. These profiles are starting points, not a guarantee of a specific frame rate.\n\nThis is a **greybox / systems prototype**, not the finished photorealistic game. It currently uses placeholder geometry and a placeholder player model. It does not yet include a rigged character, full NPC life simulation, Sinhala voice acting, persistent saves, or the complete open world.
+The renderer now includes selectable Low / Medium / High profiles. Low is the default and reduces render resolution while disabling real-time shadows for older integrated GPUs. These profiles are starting points, not a guarantee of a specific frame rate.\n\nThis is a **greybox / systems prototype**, not the finished photorealistic game. It currently uses placeholder geometry and a placeholder player model. The story campaign uses procedural placeholder NPCs and dialogue-card cinematics. Recorded Sinhala voice acting, bespoke animated cutscenes, full NPC life simulation, and the complete open world remain future production work. Campaign progress is stored locally in the browser.
 
-## Graphics direction
+## Story campaign\n\nSee [STORY_CAMPAIGN.md](STORY_CAMPAIGN.md) for the eight-mission story outline and current implementation scope.\n\n## Graphics direction
 
 The visual target is high-end photorealistic cinematic presentation on capable hardware, with scalable Low / Medium / High / Ultra settings. See [GRAPHICS_DIRECTION.md](GRAPHICS_DIRECTION.md) for the art direction, rendering roadmap and performance principles. The current prototype remains a greybox and does not yet contain photorealistic assets.
 
