@@ -700,8 +700,9 @@
             const source = gltf.scene;
             source.traverse(node => {
               if (node.isMesh) {
-                node.castShadow = true;
-                node.receiveShadow = true;
+                // NPC crowds keep their own shadows disabled on low-end GPUs; the player remains shadow-casting.
+                node.castShadow = type === 'player';
+                node.receiveShadow = type === 'player';
                 if (node.material) {
                   const mats = Array.isArray(node.material) ? node.material : [node.material];
                   for (const mat of mats) {
