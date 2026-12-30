@@ -23,6 +23,7 @@ Then visit `http://localhost:8000`.
 ### Controls
 
 - **W / A / S / D** — Move
+- **Shift** — Sprint
 - **Mouse** — Rotate the camera (click the game to lock the pointer)
 - **E** — Inspect the evidence near the old family house
 - **Esc** — Release the mouse pointer
