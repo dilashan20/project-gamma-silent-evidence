@@ -49,3 +49,18 @@ Clip names are matched case-insensitively by keyword, so the asset does not need
 
 - **Old Village House** — a realistic rustic house with a terracotta roof, weathered plaster/stone walls and shuttered windows. Published as a 3.4 MB GLB with 19,924 triangles and three embedded textures under CC0 1.0. Source: https://mint.gg/free-3d-models/old-village-house
 - This is a generic rural reference, not a confirmed Sri Lankan architectural match. Keep the current custom-built Sri Lankan-style house as the primary village-house design until a suitable model is inspected and integrated.
+
+
+## Active prototype player model
+
+The manifest now points the `player` slot at **Casual Walker — LOD1** from tevy:
+
+- Pinned model URL: `https://tevy.dev/models/casual-walker/v1/lod1.glb`
+- License: CC0 1.0.
+- LOD1: 8,999 triangles, approximately 656 KB.
+- Rig: 56-bone humanoid.
+- Published looping clips: idle, walk, wave and look_around.
+- Model origin is between the feet and its forward direction is +Z; the manifest rotates it to match the prototype controller.
+- The controller uses idle while stationary and walk while moving. Sprint currently reuses the walk clip because this asset does not publish a run clip.
+
+This is a temporary, modern-clothing prototype character, not the final visual design of Kavindu. It is deliberately lightweight for testing the character pipeline on integrated graphics. Replace it with a custom Sri Lankan village protagonist model when that asset is ready. The model is fetched from tevy's pinned external URL, not stored in this repository; if the host blocks cross-origin loading or is unavailable, the procedural capsule remains as fallback.
