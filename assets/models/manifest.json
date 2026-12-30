@@ -20,7 +20,15 @@
       ],
       "notes": "Free animated GLB variant; 17-bone skeleton and 16 motions according to the model page. Temporary realistic rigged protagonist base; replace later with a custom Kavindu model."
     },
-    "house": "",
+    "house": {
+      "url": "https://mint.gg/free-3d-models/download/village-house.glb",
+      "scale": 5.2,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/village-house",
+      "name": "Realistic Village House",
+      "triangles": 19150,
+      "notes": "Textured realistic rural house GLB; replaces all five procedural house meshes when loaded."
+    },
     "tree": {
       "url": "https://mint.gg/free-3d-models/download/banyan-tree.glb",
       "scale": 4.2,
@@ -122,24 +130,6 @@
       "name": "Realistic Modern Car",
       "triangles": 19326,
       "notes": "Static textured GLB; one showcase car. Other vehicle classes retain lightweight fallback meshes until matching local assets are added."
-    },
-    "realCat": {
-      "url": "https://mint.gg/free-3d-models/download/tabby-house-cat.glb",
-      "scale": 0.55,
-      "license": "CC0-1.0",
-      "source": "https://mint.gg/free-3d-models/tabby-house-cat",
-      "name": "Realistic Tabby Cat",
-      "triangles": 19540,
-      "notes": "Static textured GLB; replaces the cat placeholder only."
-    },
-    "realPigeon": {
-      "url": "https://mint.gg/free-3d-models/download/city-pigeon.glb",
-      "scale": 0.16,
-      "license": "CC0-1.0",
-      "source": "https://mint.gg/free-3d-models/city-pigeon",
-      "name": "Realistic City Pigeon",
-      "triangles": 19914,
-      "notes": "Static textured GLB; replaces the pigeon placeholder only."
     },
     "vehicle_van": {
       "url": "https://mint.gg/free-3d-models/download/indonesian-angkot-minivan.glb",
@@ -334,12 +324,12 @@
       "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
     },
     "animal_myna": {
-      "url": "https://mint.gg/free-3d-models/download/myna.glb",
+      "url": "https://mint.gg/free-3d-models/download/house-sparrow.glb",
       "scale": 0.22,
       "license": "CC0-1.0",
-      "source": "https://mint.gg/free-3d-models/myna",
-      "name": "Myna",
-      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+      "source": "https://mint.gg/free-3d-models/house-sparrow",
+      "name": "House Sparrow (temporary small-bird stand-in for Myna)",
+      "notes": "No matching free CC0 Myna model was found in the selected catalog; this realistic small-bird stand-in is used until a true Common Myna GLB is sourced."
     },
     "animal_sparrow": {
       "url": "https://mint.gg/free-3d-models/download/house-sparrow.glb",
