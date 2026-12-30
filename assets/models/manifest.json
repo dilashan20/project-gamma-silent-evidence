@@ -2,7 +2,7 @@
   "version": 1,
   "models": {
     "player": {
-      "url": "https://mint.gg/free-3d-models/download/realistic-male-character.glb",
+      "url": "https://cdn.mint.gg/owned-artifacts/e5d931013918f667935f47632a82d23c660a5910ba1f80b5f7bccac9626d7cae",
       "scale": 1,
       "rotationY": 3.141592653589793,
       "license": "CC0-1.0",
@@ -39,7 +39,7 @@
       "name": "Coconut Palm Tree"
     },
     "npcMother": {
-      "url": "https://mint.gg/free-3d-models/download/realistic-female-character.glb",
+      "url": "https://cdn.mint.gg/owned-artifacts/66e2c9b3078ec18a6d13e050da17e2ae2d26496ead6a54cd25b0e6bf119a56bc",
       "scale": 1,
       "rotationY": 3.141592653589793,
       "license": "CC0-1.0",
@@ -50,7 +50,7 @@
       "animations": []
     },
     "npcWijeya": {
-      "url": "https://mint.gg/free-3d-models/download/realistic-old-man.glb",
+      "url": "https://cdn.mint.gg/owned-artifacts/1e8f7093d204418c13892ba8a45af9e583f45887d68c9a17a9e7ba312a946532",
       "scale": 1,
       "rotationY": 3.141592653589793,
       "license": "CC0-1.0",
@@ -61,7 +61,7 @@
       "animations": []
     },
     "npcMerchant": {
-      "url": "https://mint.gg/free-3d-models/download/realistic-male-character.glb",
+      "url": "https://cdn.mint.gg/owned-artifacts/e5d931013918f667935f47632a82d23c660a5910ba1f80b5f7bccac9626d7cae",
       "scale": 1,
       "rotationY": 3.141592653589793,
       "license": "CC0-1.0",
@@ -73,7 +73,7 @@
       "notes": "Uses the direct CC0 textured GLB download rather than the moving-pack API endpoint. Static mesh; no skeleton or animation clips. Shared and cloned for efficient crowd rendering."
     },
     "npcDinuka": {
-      "url": "https://mint.gg/free-3d-models/download/realistic-male-character.glb",
+      "url": "https://cdn.mint.gg/owned-artifacts/e5d931013918f667935f47632a82d23c660a5910ba1f80b5f7bccac9626d7cae",
       "scale": 1,
       "rotationY": 3.141592653589793,
       "license": "CC0-1.0",
@@ -85,7 +85,7 @@
       "notes": "Uses the direct CC0 textured GLB download rather than the moving-pack API endpoint. Static mesh; no skeleton or animation clips. Shared and cloned for efficient crowd rendering."
     },
     "npcVillagers": {
-      "url": "https://mint.gg/free-3d-models/download/realistic-male-character.glb",
+      "url": "https://cdn.mint.gg/owned-artifacts/e5d931013918f667935f47632a82d23c660a5910ba1f80b5f7bccac9626d7cae",
       "scale": 1,
       "rotationY": 3.141592653589793,
       "license": "CC0-1.0",
@@ -418,7 +418,7 @@
       "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
     },
     "npcFemaleVillagers": {
-      "url": "https://mint.gg/free-3d-models/download/realistic-female-character.glb",
+      "url": "https://cdn.mint.gg/owned-artifacts/66e2c9b3078ec18a6d13e050da17e2ae2d26496ead6a54cd25b0e6bf119a56bc",
       "scale": 1,
       "rotationY": 3.141592653589793,
       "license": "CC0-1.0",
