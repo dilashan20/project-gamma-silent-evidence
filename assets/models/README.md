@@ -24,3 +24,10 @@ Keep the empty string for slots that do not have an asset yet. Empty slots retai
 - Keep individual environment models optimized for the Low profile / Intel HD 4400 target.
 
 Do not commit copyrighted models unless you have permission to use and redistribute them.
+
+
+## Included asset
+
+- **Coconut Palm Tree** — loaded from Mint's published GLB CDN, scaled to approximately match the existing village palm height. License: CC0 1.0 Universal (public domain dedication; commercial use and redistribution permitted). Source: https://mint.gg/free-3d-models/coconut-palm-tree
+- The manifest supports either a plain URL string or an object with `url`, optional `scale`, `license`, `source`, and `name` fields.
+- The GLB is hosted by the source provider rather than copied into this repository; the game needs an internet connection to fetch this model. If it cannot be fetched, the procedural palm remains visible.
