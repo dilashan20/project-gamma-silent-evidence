@@ -449,33 +449,57 @@
     player.add(torso);
     addPart(torso, new THREE.CapsuleGeometry(.39, .72, 4, 8), shirtMat, [0, .05, 0], [1, 1, .82]);
     addPart(torso, new THREE.BoxGeometry(.12, .54, .035), shirtDarkMat, [0, .02, -.326]);
-    // Collar and understated shirt seams.
+    // Open collar, front placket, buttons and chest pockets.
     addPart(torso, new THREE.BoxGeometry(.28, .09, .2), shirtDarkMat, [0, .48, 0]);
+    const collarLeft = addPart(torso, new THREE.BoxGeometry(.16, .2, .08), shirtDarkMat, [-.095, .43, -.12]);
+    collarLeft.rotation.z = -.34;
+    const collarRight = addPart(torso, new THREE.BoxGeometry(.16, .2, .08), shirtDarkMat, [.095, .43, -.12]);
+    collarRight.rotation.z = .34;
+    addPart(torso, new THREE.BoxGeometry(.045, .58, .035), shirtDarkMat, [0, .02, -.326]);
+    const buttonMat = material(0xc8b98b, .55);
+    for (let y = -.19; y <= .25; y += .14) addPart(torso, new THREE.SphereGeometry(.018, 6, 5), buttonMat, [0, y, -.35]);
+    for (const side of [-1, 1]) {
+      addPart(torso, new THREE.BoxGeometry(.19, .18, .025), shirtDarkMat, [side * .2, .17, -.326]);
+      addPart(torso, new THREE.BoxGeometry(.21, .035, .035), shirtMat, [side * .2, .265, -.34]);
+    }
+    const neck = addPart(player, new THREE.CylinderGeometry(.105, .12, .22, 8), skinMat, [0, 1.99, 0]);
     const headPivot = new THREE.Group();
     headPivot.position.set(0, 2.16, 0);
     player.add(headPivot);
-    addPart(headPivot, new THREE.SphereGeometry(.31, 12, 10), skinMat, [0, 0, 0], [.92, 1.08, .9]);
-    addPart(headPivot, new THREE.SphereGeometry(.325, 12, 8), hairMat, [0, .18, -.035], [1.02, .55, 1]);
-    addPart(headPivot, new THREE.BoxGeometry(.34, .12, .19), hairMat, [0, .23, -.11]);
-    addPart(headPivot, new THREE.SphereGeometry(.055, 8, 6), skinMat, [-.31, -.02, 0], [1, 1.1, .7]);
-    addPart(headPivot, new THREE.SphereGeometry(.055, 8, 6), skinMat, [.31, -.02, 0], [1, 1.1, .7]);
-    addPart(headPivot, new THREE.SphereGeometry(.027, 6, 5), eyeMat, [-.105, .025, -.275]);
-    addPart(headPivot, new THREE.SphereGeometry(.027, 6, 5), eyeMat, [.105, .025, -.275]);
+    addPart(headPivot, new THREE.SphereGeometry(.31, 14, 12), skinMat, [0, 0, 0], [.92, 1.08, .9]);
+    // Layered short black hair, tapered fringe and side locks.
+    addPart(headPivot, new THREE.SphereGeometry(.325, 12, 9), hairMat, [0, .18, .015], [1.02, .56, 1]);
+    addPart(headPivot, new THREE.BoxGeometry(.34, .105, .2), hairMat, [0, .205, -.205]);
+    for (const side of [-1, 1]) {
+      addPart(headPivot, new THREE.SphereGeometry(.105, 8, 7), hairMat, [side * .275, .015, .015], [.72, 1.5, .8]);
+      addPart(headPivot, new THREE.SphereGeometry(.052, 8, 6), skinMat, [side * .31, -.02, 0], [1, 1.1, .7]);
+    }
+    // Eyes, brows, nose and mouth are deliberately subtle at normal camera distance.
+    for (const side of [-1, 1]) {
+      const brow = addPart(headPivot, new THREE.BoxGeometry(.095, .022, .025), hairMat, [side * .105, .105, -.281]);
+      brow.rotation.z = side * -.08;
+      addPart(headPivot, new THREE.SphereGeometry(.024, 7, 5), eyeMat, [side * .105, .025, -.282]);
+    }
+    addPart(headPivot, new THREE.SphereGeometry(.045, 8, 6), skinMat, [0, -.035, -.292], [.7, .8, .8]);
+    addPart(headPivot, new THREE.BoxGeometry(.09, .018, .025), material(0x583c32), [0, -.145, -.276]);
     const makeLimb = (x, y, length, radius, mat, isArm) => {
       const pivot = new THREE.Group();
       pivot.position.set(x, y, 0);
       player.add(pivot);
-      const geo = new THREE.CapsuleGeometry(radius, length - radius * 2, 3, 7);
+      const geo = new THREE.CapsuleGeometry(radius, length - radius * 2, 4, 8);
       addPart(pivot, geo, mat, [0, -length * .48, 0]);
-      if (isArm) addPart(pivot, new THREE.SphereGeometry(radius * .78, 8, 6), skinMat, [0, -length + .02, .015]);
+      if (isArm) {
+        addPart(pivot, new THREE.SphereGeometry(radius * .78, 8, 6), skinMat, [0, -length + .02, -.01]);
+      } else {
+        addPart(pivot, new THREE.BoxGeometry(.29, .14, .46), shoeMat, [0, -length - .035, -.07]);
+        addPart(pivot, new THREE.BoxGeometry(.3, .045, .47), material(0x171817), [0, -length - .105, -.07]);
+      }
       return pivot;
     };
     const leftArm = makeLimb(-.47, 1.72, .78, .145, shirtMat, true);
     const rightArm = makeLimb(.47, 1.72, .78, .145, shirtMat, true);
     const leftLeg = makeLimb(-.19, .92, .88, .17, trouserMat, false);
     const rightLeg = makeLimb(.19, .92, .88, .17, trouserMat, false);
-    addPart(player, new THREE.BoxGeometry(.28, .13, .43), shoeMat, [-.19, .09, .035]);
-    addPart(player, new THREE.BoxGeometry(.28, .13, .43), shoeMat, [.19, .09, .035]);
     // Small belt line and shirt hem help the silhouette read at gameplay distance.
     addPart(torso, new THREE.BoxGeometry(.68, .07, .48), trouserMat, [0, -.43, 0]);
     const proceduralRig = { torso, headPivot, leftArm, rightArm, leftLeg, rightLeg };
