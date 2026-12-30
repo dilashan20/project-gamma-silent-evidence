@@ -27,10 +27,11 @@ Then visit `http://localhost:8000`.
 - **Mouse** — Rotate the camera (click the game to lock the pointer)
 - **E** — Inspect the evidence near the old family house
 - **Esc** — Release the mouse pointer
+- **Graphics selector** — Low / Medium / High (Low is the default for Intel HD 4400-class GPUs)
 
 ## Current prototype scope
 
-This is a **greybox / systems prototype**, not the finished photorealistic game. It currently uses placeholder geometry and a placeholder player model. It does not yet include a rigged character, full NPC life simulation, Sinhala voice acting, persistent saves, or the complete open world.
+The renderer now includes selectable Low / Medium / High profiles. Low is the default and reduces render resolution while disabling real-time shadows for older integrated GPUs. These profiles are starting points, not a guarantee of a specific frame rate.\n\nThis is a **greybox / systems prototype**, not the finished photorealistic game. It currently uses placeholder geometry and a placeholder player model. It does not yet include a rigged character, full NPC life simulation, Sinhala voice acting, persistent saves, or the complete open world.
 
 ## Graphics direction
 
