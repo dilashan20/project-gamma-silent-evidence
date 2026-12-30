@@ -638,6 +638,11 @@
     // GLB / glTF asset pipeline. Procedural meshes remain as safe fallbacks until
     // real optimized models are placed in /assets/models and listed in manifest.json.
     const gltfLoader = new GLTFLoader();
+    const gltfAssetCache = new Map();
+    const loadGltfAsset = url => {
+      if (!gltfAssetCache.has(url)) gltfAssetCache.set(url, gltfLoader.loadAsync(url));
+      return gltfAssetCache.get(url);
+    };
     const glbStatus = document.createElement('span');
     glbStatus.id = 'asset-status';
     glbStatus.textContent = 'GLB ASSETS · FALLBACK MODELS';
@@ -691,7 +696,7 @@
           const target = glbTargets[type];
           if (!target) return;
           try {
-            const gltf = await gltfLoader.loadAsync(new URL(config.url, document.baseURI).href);
+            const gltf = await loadGltfAsset(new URL(config.url, document.baseURI).href);
             const source = gltf.scene;
             source.traverse(node => {
               if (node.isMesh) {
