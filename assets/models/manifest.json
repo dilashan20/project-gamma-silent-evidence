@@ -2,23 +2,16 @@
   "version": 1,
   "models": {
     "player": {
-      "url": "https://mint.gg/api/moving-packs/free/realistic-male-character",
+      "url": "https://mint.gg/free-3d-models/download/realistic-male-character.glb",
       "scale": 1,
       "rotationY": 3.141592653589793,
       "license": "CC0-1.0",
       "source": "https://mint.gg/free-3d-models/realistic-male-character",
-      "name": "Realistic Male Character — animated GLB",
+      "name": "Realistic Male Character — realistic textured GLB",
       "triangles": 19464,
       "fileSize": "1.5 MB base model; animated download size not verified",
-      "animations": [
-        "idle",
-        "walk",
-        "run",
-        "jump",
-        "fight",
-        "dance"
-      ],
-      "notes": "Free animated GLB variant; 17-bone skeleton and 16 motions according to the model page. Temporary realistic rigged protagonist base; replace later with a custom Kavindu model."
+      "animations": [],
+      "notes": "Uses the direct CC0 textured GLB download rather than the moving-pack API endpoint. Static mesh; no skeleton or animation clips. Shared and cloned for efficient crowd rendering."
     },
     "house": {
       "url": "https://mint.gg/free-3d-models/download/village-house.glb",
@@ -46,81 +39,62 @@
       "name": "Coconut Palm Tree"
     },
     "npcMother": {
-      "url": "https://mint.gg/api/moving-packs/free/realistic-female-character",
+      "url": "https://mint.gg/free-3d-models/download/realistic-female-character.glb",
       "scale": 1,
       "rotationY": 3.141592653589793,
       "license": "CC0-1.0",
       "source": "https://mint.gg/free-3d-models/realistic-female-character",
-      "name": "Realistic Female Character — animated GLB",
+      "name": "Realistic Female Character — realistic textured GLB",
       "triangles": 19404,
-      "notes": "Free animated GLB variant with 17-bone rig and 16 motions; used for Mother."
+      "notes": "Uses the direct CC0 textured GLB download rather than the moving-pack API endpoint. Static mesh; no skeleton or animation clips. Shared and cloned for efficient crowd rendering.",
+      "animations": []
     },
     "npcWijeya": {
-      "url": "https://mint.gg/api/moving-packs/free/realistic-old-man",
+      "url": "https://mint.gg/free-3d-models/download/realistic-old-man.glb",
       "scale": 1,
       "rotationY": 3.141592653589793,
       "license": "CC0-1.0",
       "source": "https://mint.gg/free-3d-models/realistic-old-man",
-      "name": "Realistic Old Man — animated GLB",
+      "name": "Realistic Old Man — realistic textured GLB",
       "triangles": 19880,
-      "notes": "Free animated GLB variant with 17-bone rig and 16 motions; used for Wijeya."
+      "notes": "Uses the direct CC0 textured GLB download rather than the moving-pack API endpoint. Static mesh; no skeleton or animation clips. Shared and cloned for efficient crowd rendering.",
+      "animations": []
     },
     "npcMerchant": {
-      "url": "https://mint.gg/api/moving-packs/free/realistic-male-character",
+      "url": "https://mint.gg/free-3d-models/download/realistic-male-character.glb",
       "scale": 1,
       "rotationY": 3.141592653589793,
       "license": "CC0-1.0",
       "source": "https://mint.gg/free-3d-models/realistic-male-character",
-      "name": "Realistic Male Character — animated GLB — npcMerchant",
+      "name": "Realistic Male Character — realistic textured GLB — npcMerchant",
       "triangles": 19464,
       "fileSize": "1.5 MB base model; animated download size not verified",
-      "animations": [
-        "idle",
-        "walk",
-        "run",
-        "jump",
-        "fight",
-        "dance"
-      ],
-      "notes": "Shared CC0 animated male GLB cloned for this role to avoid duplicate network downloads."
+      "animations": [],
+      "notes": "Uses the direct CC0 textured GLB download rather than the moving-pack API endpoint. Static mesh; no skeleton or animation clips. Shared and cloned for efficient crowd rendering."
     },
     "npcDinuka": {
-      "url": "https://mint.gg/api/moving-packs/free/realistic-male-character",
+      "url": "https://mint.gg/free-3d-models/download/realistic-male-character.glb",
       "scale": 1,
       "rotationY": 3.141592653589793,
       "license": "CC0-1.0",
       "source": "https://mint.gg/free-3d-models/realistic-male-character",
-      "name": "Realistic Male Character — animated GLB — npcDinuka",
+      "name": "Realistic Male Character — realistic textured GLB — npcDinuka",
       "triangles": 19464,
       "fileSize": "1.5 MB base model; animated download size not verified",
-      "animations": [
-        "idle",
-        "walk",
-        "run",
-        "jump",
-        "fight",
-        "dance"
-      ],
-      "notes": "Shared CC0 animated male GLB cloned for this role to avoid duplicate network downloads."
+      "animations": [],
+      "notes": "Uses the direct CC0 textured GLB download rather than the moving-pack API endpoint. Static mesh; no skeleton or animation clips. Shared and cloned for efficient crowd rendering."
     },
     "npcVillagers": {
-      "url": "https://mint.gg/api/moving-packs/free/realistic-male-character",
+      "url": "https://mint.gg/free-3d-models/download/realistic-male-character.glb",
       "scale": 1,
       "rotationY": 3.141592653589793,
       "license": "CC0-1.0",
       "source": "https://mint.gg/free-3d-models/realistic-male-character",
-      "name": "Realistic Male Character — animated GLB — npcVillagers",
+      "name": "Realistic Male Character — realistic textured GLB — npcVillagers",
       "triangles": 19464,
       "fileSize": "1.5 MB base model; animated download size not verified",
-      "animations": [
-        "idle",
-        "walk",
-        "run",
-        "jump",
-        "fight",
-        "dance"
-      ],
-      "notes": "Shared CC0 animated male GLB cloned for this role to avoid duplicate network downloads."
+      "animations": [],
+      "notes": "Uses the direct CC0 textured GLB download rather than the moving-pack API endpoint. Static mesh; no skeleton or animation clips. Shared and cloned for efficient crowd rendering."
     },
     "realCar": {
       "url": "https://cdn.mint.gg/owned-artifacts/a60a5a2cef62fb81063937cdadca51d8dce06bd6f2336c466f22bbfd9282a922",
@@ -444,14 +418,15 @@
       "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
     },
     "npcFemaleVillagers": {
-      "url": "https://mint.gg/api/moving-packs/free/realistic-female-character",
+      "url": "https://mint.gg/free-3d-models/download/realistic-female-character.glb",
       "scale": 1,
       "rotationY": 3.141592653589793,
       "license": "CC0-1.0",
       "source": "https://mint.gg/free-3d-models/realistic-female-character",
-      "name": "Realistic Female Character — animated GLB — female villagers",
+      "name": "Realistic Female Character — realistic textured GLB — female villagers",
       "triangles": 19404,
-      "notes": "Shared CC0 animated female GLB cloned across the female half of the ambient village crowd."
+      "notes": "Uses the direct CC0 textured GLB download rather than the moving-pack API endpoint. Static mesh; no skeleton or animation clips. Shared and cloned for efficient crowd rendering.",
+      "animations": []
     }
   }
 }
