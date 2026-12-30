@@ -268,6 +268,13 @@
     path.position.set(-23, .03, -6);
     scene.add(path);
 
+    // GLB targets must exist before procedural houses, trees and palms register themselves.
+    const glbTargets = {
+      house: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) },
+      tree: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) },
+      palm: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) }
+    };
+
     // Detailed Sri Lankan village house kit: layered roof, veranda, framed openings and a raised plinth.
     // Geometry stays deliberately light so the Low profile remains usable on integrated graphics.
     function createHouse(x, z, scale = 1, roofColor = 0x604638) {
@@ -597,12 +604,7 @@
       }
     }
 
-    const glbTargets = {
-      player: { object: player, scale: 1, offset: new THREE.Vector3(0, 0, 0) },
-      house: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) },
-      tree: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) },
-      palm: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) }
-    };
+    glbTargets.player = { object: player, scale: 1, offset: new THREE.Vector3(0, 0, 0) };
 
     function registerGlbTarget(type, object) {
       if (glbTargets[type]?.objects) glbTargets[type].objects.push(object);
