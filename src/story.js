@@ -261,8 +261,10 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
     const isFemale = index % 2 === 1;
     const modelKey = isFemale ? "npcFemaleVillagers" : "npcVillagers";
     const label = isFemale ? "ගම්වැසි කාන්තාව" : "ගම්වැසි පුද්ගලයා";
+    const object = makeNpc(label, spawn.p, spawn.c, modelKey);
+    object.userData.isAmbientVillager = true;
     return {
-      object: makeNpc(label, spawn.p, spawn.c, modelKey),
+      object,
       home: [spawn.p[0], spawn.p[2]],
       radius: spawn.r,
       speed: spawn.s,
@@ -384,12 +386,19 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
       const dz = Math.cos(angle * .72) * actor.radius * actor.speed * .62 * .72;
       actor.object.position.set(x, 0, z);
       if (Math.abs(dx) + Math.abs(dz) > .001) actor.object.rotation.y = Math.atan2(dx, dz);
+      // Visible locomotion cue for static GLBs; rigged GLBs also play their walk clip.
+      const gait = time * (actor.speed > .17 ? 8 : 6) + actor.phase;
+      const imported = actor.object.children.find(child => child.userData?.isImportedHumanModel);
+      if (imported) {
+        imported.position.y = Math.abs(Math.sin(gait * 2)) * .035;
+        imported.rotation.z = Math.sin(gait) * .018;
+      }
+      const fallbackBody = actor.object.children.find(child => child.isMesh && child.geometry?.type === "CapsuleGeometry");
+      if (fallbackBody) fallbackBody.position.y = 1.05 + Math.abs(Math.sin(gait * 2)) * .035;
       // Keep distant villagers out of the render pass; they reappear as the player approaches.
       const vx = x - player.position.x;
       const vz = z - player.position.z;
       actor.object.visible = (vx * vx + vz * vz) < 90 * 90;
-      const gait = Math.sin(time * 5 + actor.phase) * .025;
-      actor.object.children[0].position.y = 1.05 + Math.abs(gait);
     }
     markerObjects.forEach((object, index) => {
       if (object.visible && index === missionIndex && object !== evidence) {
