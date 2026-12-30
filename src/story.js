@@ -232,7 +232,10 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
       openCutscene([
         ["කථකයා", "මීදුම්ගම. කවිඳුගේ ළමා කාලය ගෙවුණු ගම. පියාගේ හදිසි මරණයෙන් පසු ඔහු නැවත පැමිණෙයි.", "Meedumgama. The village where Kavindu grew up. After his father's sudden death, he returns."],
         ["කවිඳු", "මට ඕනේ එකම දෙයයි. ඇත්තටම මොකද වුණේ කියලා දැනගන්න.", "I want just one thing. To know what really happened."]
-      ], () => { localStorage.setItem("tlc-intro-seen", "true"); setObjective(); });
+      ], () => {
+        localStorage.setItem("tlc-intro-seen", "true");
+        openCutscene(missions[missionIndex].intro, setObjective);
+      });
     } else setObjective();
   }
 
@@ -259,6 +262,7 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
         toast.innerHTML = "<b>MISSION UPDATED</b><br>" + missions[missionIndex].objective;
         toast.classList.add("show");
         setTimeout(() => toast.classList.remove("show"), 3500);
+        openCutscene(missions[missionIndex].intro, setObjective);
       }
     });
     return true;
