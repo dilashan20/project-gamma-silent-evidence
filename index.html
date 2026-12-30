@@ -456,11 +456,11 @@
     player.add(headPivot);
     addPart(headPivot, new THREE.SphereGeometry(.31, 12, 10), skinMat, [0, 0, 0], [.92, 1.08, .9]);
     addPart(headPivot, new THREE.SphereGeometry(.325, 12, 8), hairMat, [0, .18, -.035], [1.02, .55, 1]);
-    addPart(headPivot, new THREE.BoxGeometry(.34, .12, .19), hairMat, [0, .23, .11]);
+    addPart(headPivot, new THREE.BoxGeometry(.34, .12, .19), hairMat, [0, .23, -.11]);
     addPart(headPivot, new THREE.SphereGeometry(.055, 8, 6), skinMat, [-.31, -.02, 0], [1, 1.1, .7]);
     addPart(headPivot, new THREE.SphereGeometry(.055, 8, 6), skinMat, [.31, -.02, 0], [1, 1.1, .7]);
-    addPart(headPivot, new THREE.SphereGeometry(.027, 6, 5), eyeMat, [-.105, .025, .275]);
-    addPart(headPivot, new THREE.SphereGeometry(.027, 6, 5), eyeMat, [.105, .025, .275]);
+    addPart(headPivot, new THREE.SphereGeometry(.027, 6, 5), eyeMat, [-.105, .025, -.275]);
+    addPart(headPivot, new THREE.SphereGeometry(.027, 6, 5), eyeMat, [.105, .025, -.275]);
     const makeLimb = (x, y, length, radius, mat, isArm) => {
       const pivot = new THREE.Group();
       pivot.position.set(x, y, 0);
