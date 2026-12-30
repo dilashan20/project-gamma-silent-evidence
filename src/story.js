@@ -196,6 +196,9 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
 
   function makeNpc(name, position, shirtColor, modelKey) {
     const group = new THREE.Group();
+    // Stable per-character seed drives distinct imported-model appearance variants.
+    const seedText = name + position.join(",");
+    group.userData.appearanceSeed = Array.from(seedText).reduce((hash, ch) => ((hash * 31) + ch.charCodeAt(0)) >>> 0, 7);
     const skin = new THREE.MeshStandardMaterial({ color: 0x986747, roughness: .9 });
     const shirt = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: .95 });
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(.34, .68, 4, 7), shirt);
