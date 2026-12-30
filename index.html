@@ -911,6 +911,30 @@
                 const model = cloneSkeleton(source);
                 model.position.copy(target.offset);
                 if (Number.isFinite(config.rotationY)) model.rotation.y = config.rotationY;
+                // Give every human a deterministic appearance profile so crowds do not
+                // look like identical copies of one mannequin.
+                if (humanKeys.has(type) && type !== 'player') {
+                  const seed = Number.isFinite(instance.userData.appearanceSeed)
+                    ? instance.userData.appearanceSeed : (instances.indexOf(instance) + 1);
+                  const hue = ((seed * 0.137) % 1) - 0.5;
+                  const tone = ((seed * 0.071) % 1) - 0.5;
+                  const height = 0.94 + ((seed * 7) % 13) / 100;
+                  const width = 0.94 + ((seed * 11) % 12) / 100;
+                  model.traverse(node => {
+                    if (!node.isMesh || !node.material) return;
+                    const mats = Array.isArray(node.material) ? node.material : [node.material];
+                    const varied = mats.map(sourceMat => {
+                      const mat = sourceMat.clone();
+                      if (mat.color) {
+                        mat.color = mat.color.clone();
+                        mat.color.offsetHSL(hue * 0.055, tone * 0.10, tone * 0.035);
+                      }
+                      return mat;
+                    });
+                    node.material = Array.isArray(node.material) ? varied : varied[0];
+                  });
+                  model.userData.appearanceProfile = { height, width };
+                }
                 // Preserve proportions and fit human models to a life-sized 1.8 m height.
                 if (humanKeys.has(type)) {
                   model.updateMatrixWorld(true);
@@ -918,6 +942,11 @@
                   const rawHeight = Math.max(.001, rawBounds.max.y - rawBounds.min.y);
                   const requestedScale = Number.isFinite(config.scale) ? config.scale : (target.scale || 1);
                   model.scale.setScalar(requestedScale * (1.8 / rawHeight));
+                  if (model.userData.appearanceProfile) {
+                    model.scale.y *= model.userData.appearanceProfile.height;
+                    model.scale.x *= model.userData.appearanceProfile.width;
+                    model.scale.z *= model.userData.appearanceProfile.width;
+                  }
                   model.updateMatrixWorld(true);
                   const fittedBounds = new THREE.Box3().setFromObject(model);
                   const fittedCenter = fittedBounds.getCenter(new THREE.Vector3());
