@@ -140,6 +140,318 @@
       "name": "Realistic City Pigeon",
       "triangles": 19914,
       "notes": "Static textured GLB; replaces the pigeon placeholder only."
+    },
+    "vehicle_van": {
+      "url": "https://mint.gg/free-3d-models/download/indonesian-angkot-minivan.glb",
+      "scale": 2.2,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/indonesian-angkot-minivan",
+      "name": "Indonesian Angkot Minivan",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "vehicle_tuk": {
+      "url": "https://mint.gg/free-3d-models/download/auto-rickshaw.glb",
+      "scale": 2.2,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/auto-rickshaw",
+      "name": "Auto Rickshaw",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "vehicle_motorcycle": {
+      "url": "https://mint.gg/free-3d-models/download/adventure-touring-motorcycle.glb",
+      "scale": 1.35,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/adventure-touring-motorcycle",
+      "name": "Adventure Touring Motorcycle",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "vehicle_bicycle": {
+      "url": "https://mint.gg/free-3d-models/download/beach-cruiser-bicycle.glb",
+      "scale": 1.25,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/beach-cruiser-bicycle",
+      "name": "Beach Cruiser Bicycle",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "vehicle_bus": {
+      "url": "https://mint.gg/free-3d-models/download/indian-state-transport-bus.glb",
+      "scale": 3.2,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/indian-state-transport-bus",
+      "name": "Indian State Transport Bus",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "vehicle_pickup": {
+      "url": "https://mint.gg/free-3d-models/download/farm-pickup-truck.glb",
+      "scale": 2.8,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/farm-pickup-truck",
+      "name": "Farm Pickup Truck",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "vehicle_tractor": {
+      "url": "https://mint.gg/free-3d-models/download/indian-farm-tractor.glb",
+      "scale": 2.5,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/indian-farm-tractor",
+      "name": "Indian Farm Tractor",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "vehicle_lorry": {
+      "url": "https://mint.gg/free-3d-models/download/indian-decorated-truck.glb",
+      "scale": 3,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/indian-decorated-truck",
+      "name": "Indian Decorated Truck",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "vehicle_scooter": {
+      "url": "https://mint.gg/free-3d-models/download/adult-kick-scooter.glb",
+      "scale": 1.2,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/adult-kick-scooter",
+      "name": "Adult Kick Scooter",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_cow": {
+      "url": "https://mint.gg/free-3d-models/download/dairy-cow.glb",
+      "scale": 0.82,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/dairy-cow",
+      "name": "Dairy Cow",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_water_buffalo": {
+      "url": "https://mint.gg/free-3d-models/download/water-buffalo.glb",
+      "scale": 0.9,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/water-buffalo",
+      "name": "Water Buffalo",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_goat": {
+      "url": "https://mint.gg/free-3d-models/download/farm-goat.glb",
+      "scale": 0.68,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/farm-goat",
+      "name": "Farm Goat",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_sheep": {
+      "url": "https://mint.gg/free-3d-models/download/dorper-sheep.glb",
+      "scale": 0.68,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/dorper-sheep",
+      "name": "Dorper Sheep",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_dog": {
+      "url": "https://mint.gg/free-3d-models/download/golden-retriever-dog.glb",
+      "scale": 0.55,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/golden-retriever-dog",
+      "name": "Golden Retriever Dog",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_cat": {
+      "url": "https://mint.gg/free-3d-models/download/tabby-house-cat.glb",
+      "scale": 0.32,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/tabby-house-cat",
+      "name": "Tabby Cat",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_chicken": {
+      "url": "https://mint.gg/free-3d-models/download/chicken.glb",
+      "scale": 0.28,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/chicken",
+      "name": "Chicken",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_rooster": {
+      "url": "https://mint.gg/free-3d-models/download/rooster.glb",
+      "scale": 0.3,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/rooster",
+      "name": "Rooster",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_duck": {
+      "url": "https://mint.gg/free-3d-models/download/farm-duck.glb",
+      "scale": 0.3,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/farm-duck",
+      "name": "Farm Duck",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_goose": {
+      "url": "https://mint.gg/free-3d-models/download/farm-goose.glb",
+      "scale": 0.38,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/farm-goose",
+      "name": "Farm Goose",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_turkey": {
+      "url": "https://mint.gg/free-3d-models/download/bronze-turkey.glb",
+      "scale": 0.48,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/bronze-turkey",
+      "name": "Bronze Turkey",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_pigeon": {
+      "url": "https://mint.gg/free-3d-models/download/city-pigeon.glb",
+      "scale": 0.22,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/city-pigeon",
+      "name": "City Pigeon",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_crow": {
+      "url": "https://mint.gg/free-3d-models/download/crow.glb",
+      "scale": 0.23,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/crow",
+      "name": "Crow",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_parrot": {
+      "url": "https://mint.gg/free-3d-models/download/african-grey-parrot.glb",
+      "scale": 0.25,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/african-grey-parrot",
+      "name": "African Grey Parrot",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_peacock": {
+      "url": "https://mint.gg/free-3d-models/download/peacock.glb",
+      "scale": 0.5,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/peacock",
+      "name": "Peacock",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_myna": {
+      "url": "https://mint.gg/free-3d-models/download/myna.glb",
+      "scale": 0.22,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/myna",
+      "name": "Myna",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_sparrow": {
+      "url": "https://mint.gg/free-3d-models/download/house-sparrow.glb",
+      "scale": 0.16,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/house-sparrow",
+      "name": "House Sparrow",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_owl": {
+      "url": "https://mint.gg/free-3d-models/download/barn-owl.glb",
+      "scale": 0.3,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/barn-owl",
+      "name": "Barn Owl",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_bat": {
+      "url": "https://mint.gg/free-3d-models/download/bat.glb",
+      "scale": 0.22,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/bat",
+      "name": "Bat",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_monkey": {
+      "url": "https://mint.gg/free-3d-models/download/rhesus-macaque.glb",
+      "scale": 0.48,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/rhesus-macaque",
+      "name": "Rhesus Macaque",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_langur": {
+      "url": "https://mint.gg/free-3d-models/download/barbary-macaque.glb",
+      "scale": 0.55,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/barbary-macaque",
+      "name": "Barbary Macaque",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_elephant": {
+      "url": "https://mint.gg/free-3d-models/download/asian-elephant.glb",
+      "scale": 1.05,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/asian-elephant",
+      "name": "Asian Elephant",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_deer": {
+      "url": "https://mint.gg/free-3d-models/download/axis-deer.glb",
+      "scale": 0.72,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/axis-deer",
+      "name": "Axis Deer",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_wild_boar": {
+      "url": "https://mint.gg/free-3d-models/download/wild-boar.glb",
+      "scale": 0.65,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/wild-boar",
+      "name": "Wild Boar",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_rabbit": {
+      "url": "https://mint.gg/free-3d-models/download/domestic-rabbit.glb",
+      "scale": 0.28,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/domestic-rabbit",
+      "name": "Domestic Rabbit",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_squirrel": {
+      "url": "https://mint.gg/free-3d-models/download/squirrel.glb",
+      "scale": 0.22,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/squirrel",
+      "name": "Squirrel",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_mongoose": {
+      "url": "https://mint.gg/free-3d-models/download/mongoose.glb",
+      "scale": 0.28,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/mongoose",
+      "name": "Mongoose",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_monitor_lizard": {
+      "url": "https://mint.gg/free-3d-models/download/nile-monitor-lizard.glb",
+      "scale": 0.34,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/nile-monitor-lizard",
+      "name": "Nile Monitor Lizard",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_tortoise": {
+      "url": "https://mint.gg/free-3d-models/download/tortoise.glb",
+      "scale": 0.28,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/tortoise",
+      "name": "Tortoise",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "animal_frog": {
+      "url": "https://mint.gg/free-3d-models/download/frog.glb",
+      "scale": 0.18,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/frog",
+      "name": "Frog",
+      "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
     }
   }
 }
