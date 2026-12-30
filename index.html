@@ -837,7 +837,7 @@
           while (queue.length) {
             const [type, config] = queue.shift();
           const target = glbTargets[type];
-          if (!target) return;
+          if (!target) continue;
           try {
             const gltf = await loadGltfAsset(new URL(config.url, document.baseURI).href);
             const source = gltf.scene;
