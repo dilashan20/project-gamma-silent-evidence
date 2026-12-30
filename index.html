@@ -493,6 +493,134 @@
     }
     [[-52,-18,1.1],[48,-48,1.25],[55,20,.95],[-58,38,1.2],[12,-82,1.15],[-8,52,.9]].forEach(p => createPalm(...p));
 
+    // Ten low-poly Sri Lankan village vehicles: parked props with shared geometry/materials.
+    // These are lightweight procedural 3D models, not ten separate downloaded asset files.
+    const vehicleRoot = new THREE.Group();
+    scene.add(vehicleRoot);
+    const vehicleMaterials = {
+      body: [0x8b3028,0x315b70,0x7a704b,0x49634a,0xc4bca8,0x34383a,0x9b6d35,0x596a75,0x6b3f38,0x9a9a83].map(c => material(c,.72)),
+      glass: new THREE.MeshStandardMaterial({color:0x263d43,metalness:.18,roughness:.28}),
+      rubber: material(0x171918,1),
+      metal: material(0x777a72,.55),
+      lamp: new THREE.MeshStandardMaterial({color:0xffe2a3,emissive:0x6c4b20,roughness:.35})
+    };
+    const vehicleSpecs = [
+      {type:"car",x:-9,z:42,yaw:0},{type:"tuk",x:9,z:8,yaw:Math.PI},
+      {type:"bike",x:-8,z:-24,yaw:.15},{type:"car",x:9,z:-48,yaw:Math.PI},
+      {type:"van",x:-9,z:-83,yaw:0},{type:"tuk",x:9,z:-12,yaw:Math.PI},
+      {type:"bike",x:8,z:58,yaw:Math.PI},{type:"pickup",x:-9,z:2,yaw:0},
+      {type:"tractor",x:42,z:-67,yaw:-.35},{type:"bike",x:-8,z:-64,yaw:.2}
+    ];
+    function buildVehicle(spec,index) {
+      const group = new THREE.Group();
+      const paint = vehicleMaterials.body[index];
+      const addBox = (w,h,d,mat,x,y,z) => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+        mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true; group.add(mesh); return mesh;
+      };
+      const addWheel = (x,y,z,r=.34) => {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(r,r,.18,10),vehicleMaterials.rubber);
+        wheel.rotation.z=Math.PI/2; wheel.position.set(x,y,z); wheel.castShadow=true; group.add(wheel);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(r*.34,r*.34,.19,8),vehicleMaterials.metal);
+        hub.rotation.z=Math.PI/2; hub.position.copy(wheel.position); group.add(hub);
+      };
+      if(spec.type==="bike") {
+        addBox(.28,.48,1.25,paint,0,.78,0);
+        addBox(.72,.12,.34,vehicleMaterials.metal,0,.53,-.48);
+        addBox(.08,.5,.08,vehicleMaterials.metal,0,1.08,-.55);
+        addWheel(0,.38,-.72,.34); addWheel(0,.38,.72,.34);
+        addBox(.5,.1,.34,vehicleMaterials.rubber,0,1.05,.18);
+      } else if(spec.type==="tuk") {
+        addBox(1.35,.72,1.65,paint,0,.83,.05);
+        addBox(1.18,.72,.85,vehicleMaterials.glass,0,1.47,-.12);
+        addBox(1.42,.12,1.7,vehicleMaterials.metal,0,.45,.05);
+        addWheel(-.52,.34,-.62,.32); addWheel(.52,.34,-.62,.32); addWheel(0,.34,.75,.32);
+        addBox(.12,.32,.12,vehicleMaterials.metal,-.56,1.45,.54);
+        addBox(.12,.32,.12,vehicleMaterials.metal,.56,1.45,.54);
+      } else {
+        const isVan=spec.type==="van", isTractor=spec.type==="tractor", isPickup=spec.type==="pickup";
+        const length=isTractor?2.5:isVan?3.4:3.0;
+        addBox(isTractor?1.55:1.8,.62,length,paint,0,.72,0);
+        if(isTractor) {
+          addBox(1.15,.85,1.15,vehicleMaterials.glass,0,1.42,-.35);
+          addWheel(-.72,.42,-.78,.48); addWheel(.72,.42,-.78,.48);
+          addWheel(-.56,.34,.82,.31); addWheel(.56,.34,.82,.31);
+          addBox(.12,.9,.12,vehicleMaterials.metal,.55,1.65,.48);
+        } else {
+          addBox(1.58,.78,isVan?1.85:1.35,vehicleMaterials.glass,0,1.38,-.36);
+          if(isPickup) addBox(1.72,.48,1.15,paint,0,1.05,.95);
+          addWheel(-.86,.38,-.92,.38); addWheel(.86,.38,-.92,.38);
+          addWheel(-.86,.38,.92,.38); addWheel(.86,.38,.92,.38);
+          addBox(.28,.16,.08,vehicleMaterials.lamp,-.57,.88,-length/2-.02);
+          addBox(.28,.16,.08,vehicleMaterials.lamp,.57,.88,-length/2-.02);
+        }
+      }
+      group.position.set(spec.x,0,spec.z); group.rotation.y=spec.yaw; vehicleRoot.add(group);
+      return group;
+    }
+    const villageVehicles = vehicleSpecs.map(buildVehicle);
+
+    // Thirty lightweight animal models around paddy fields and village yards.
+    // Four species are procedurally assembled from shared low-poly geometry.
+    const animalRoot = new THREE.Group();
+    scene.add(animalRoot);
+    const animalMaterials = {
+      cow: material(0xd2c8ad,.98), cowPatch: material(0x403a32,.98),
+      goat: material(0xb9a080,.98), dog: material(0x9a7653,.98),
+      chicken: material(0xc5a45e,.98), dark: material(0x29231d,.95)
+    };
+    const animalActors = [];
+    function buildAnimal(kind,index,x,z) {
+      const group = new THREE.Group();
+      const bodyMat = animalMaterials[kind];
+      const body = new THREE.Mesh(new THREE.SphereGeometry(kind==="chicken"?.28:kind==="dog"?.38:kind==="goat"?.42:.58,10,8),bodyMat);
+      body.scale.set(kind==="chicken"?1.15:1.45,kind==="chicken"?.9:.82,kind==="cow"?1.0:.82);
+      body.position.y=kind==="chicken"?.42:kind==="cow"?.95:kind==="dog"?.48:.68;
+      body.castShadow=true; group.add(body);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(kind==="cow"?.27:kind==="chicken"?.17:.21,9,7),bodyMat);
+      head.position.set(0,body.position.y+(kind==="cow"?.28:.12),kind==="cow"?-.55:-.35); group.add(head);
+      if(kind==="cow") {
+        for(const side of [-1,1]) {
+          const patch=new THREE.Mesh(new THREE.SphereGeometry(.23,7,6),animalMaterials.cowPatch);
+          patch.scale.set(.7,.85,.18); patch.position.set(side*.28,.98,.02); group.add(patch);
+          const horn=new THREE.Mesh(new THREE.ConeGeometry(.055,.28,5),animalMaterials.goat);
+          horn.position.set(side*.19,1.42,-.58); horn.rotation.z=side*.28; group.add(horn);
+        }
+      } else if(kind==="goat") {
+        for(const side of [-1,1]) {
+          const horn=new THREE.Mesh(new THREE.ConeGeometry(.045,.3,5),animalMaterials.dark);
+          horn.position.set(side*.14,1.02,-.42); horn.rotation.z=side*.45; group.add(horn);
+        }
+      } else if(kind==="chicken") {
+        const comb=new THREE.Mesh(new THREE.SphereGeometry(.09,6,5),new THREE.MeshStandardMaterial({color:0x9d3026}));
+        comb.position.set(0,.72,-.42); group.add(comb);
+        const beak=new THREE.Mesh(new THREE.ConeGeometry(.07,.18,5),animalMaterials.chicken);
+        beak.rotation.x=-Math.PI/2; beak.position.set(0,.43,-.57); group.add(beak);
+      } else {
+        const tail=new THREE.Mesh(new THREE.ConeGeometry(.09,.38,6),bodyMat);
+        tail.rotation.x=Math.PI/2; tail.position.set(0,.72,.43); group.add(tail);
+      }
+      const legCount=kind==="chicken"?2:4;
+      for(let leg=0;leg<legCount;leg++) {
+        const lx=legCount===2?(leg===0?-.12:.12):(leg%2?-.23:.23);
+        const lz=legCount===2?0:(leg<2?-.28:.28);
+        const h=kind==="cow"?.58:kind==="goat"?.42:kind==="dog"?.3:.25;
+        const limb=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,h,6),animalMaterials.dark);
+        limb.position.set(lx,h/2,lz); group.add(limb);
+      }
+      group.position.set(x,0,z);
+      animalRoot.add(group);
+      const phase=(index*2.399)%Math.PI*2;
+      animalActors.push({object:group,homeX:x,homeZ:z,phase,radius:kind==="cow"?2.2:kind==="goat"?2.8:kind==="dog"?3.8:1.8,speed:kind==="dog"?.42:kind==="chicken"?.22:.14,kind});
+    }
+    const animalSpawns = [
+      ["cow",-72,-68],["cow",-56,-76],["cow",-34,-82],["cow",-8,-83],["cow",18,-82],["cow",42,-80],["cow",65,-67],["cow",-80,-48],
+      ["goat",-62,-43],["goat",-45,-48],["goat",-25,-60],["goat",-4,-62],["goat",20,-55],["goat",43,-48],["goat",63,-42],["goat",76,-25],
+      ["dog",-27,9],["dog",28,18],["dog",-48,9],["dog",51,8],["dog",-6,-28],["dog",8,38],
+      ["chicken",-24,-2],["chicken",-18,-1],["chicken",-22,-7],["chicken",25,-29],["chicken",29,-27],["chicken",27,-34],["chicken",45,28],["chicken",48,30]
+    ];
+    animalSpawns.forEach((spawn,index)=>buildAnimal(spawn[0],index,spawn[1],spawn[2]));
+
     // Small rice-field irrigation plots and water channels in the village outskirts.
     const waterMat = new THREE.MeshStandardMaterial({ color: 0x547f79, metalness: .12, roughness: .22, transparent: true, opacity: .82 });
     const fieldMat = material(0x71834a);
@@ -866,6 +994,13 @@
       const dt = Math.min(clock.getDelta(), .04);
       for (const controller of playerAnimationControllers) controller.mixer.update(dt);
       for (const mixer of npcAnimationControllers) mixer.update(dt);
+      for (const actor of animalActors) {
+        const t = clock.elapsedTime * actor.speed + actor.phase;
+        actor.object.position.x = actor.homeX + Math.sin(t) * actor.radius;
+        actor.object.position.z = actor.homeZ + Math.cos(t * .73) * actor.radius * .55;
+        actor.object.rotation.y = Math.atan2(Math.cos(t) * actor.radius, -Math.sin(t * .73) * actor.radius * .4);
+        actor.object.position.y = actor.kind === "chicken" ? Math.abs(Math.sin(t * 2.8)) * .035 : Math.abs(Math.sin(t * 1.7)) * .018;
+      }
 
       // Lightweight procedural walk cycle remains active whenever the GLB fallback is visible.
       const isMoving = !!(keys.w || keys.a || keys.s || keys.d);
