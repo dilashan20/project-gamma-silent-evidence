@@ -192,8 +192,9 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
   let completed = localStorage.getItem("tlc-complete") === "true";
   const markerObjects = [];
   const npcObjects = [];
+  const npcModelTargets = {};
 
-  function makeNpc(name, position, shirtColor) {
+  function makeNpc(name, position, shirtColor, modelKey) {
     const group = new THREE.Group();
     const skin = new THREE.MeshStandardMaterial({ color: 0x986747, roughness: .9 });
     const shirt = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: .95 });
@@ -213,13 +214,14 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
     const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true }));
     label.position.y = 2.35; label.scale.set(2.3, .58, 1); group.add(label);
     group.position.set(...position); scene.add(group); npcObjects.push(group);
+    if (modelKey) npcModelTargets[modelKey] = group;
     return group;
   }
 
-  makeNpc("අම්මා", targets.mother.position, 0x76564a);
-  makeNpc("මුදලාලි", targets.ledger.position, 0x52604b);
-  makeNpc("විජේ", targets.wijeya.position, 0x4c5961);
-  makeNpc("දිනුක", targets.final.position, 0x66533e);
+  makeNpc("අම්මා", targets.mother.position, 0x76564a, "npcMother");
+  makeNpc("මුදලාලි", targets.ledger.position, 0x52604b, "npcMerchant");
+  makeNpc("විජේ", targets.wijeya.position, 0x4c5961, "npcWijeya");
+  makeNpc("දිනුක", targets.final.position, 0x66533e, "npcDinuka");
 
   // Low-cost ambient villagers: deterministic idle/wander loops, no physics or pathfinding.
   const ambientActors = [
@@ -227,6 +229,7 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
     { object: makeNpc("ගම්වැසියා", [17, 0, 9], 0x6b5146), home: [17, 9], radius: 2.1, speed: .16, phase: 2.2 },
     { object: makeNpc("ගම්වැසියා", [-42, 0, -18], 0x485b60), home: [-42, -18], radius: 2.5, speed: .18, phase: 4.1 }
   ];
+  npcModelTargets.npcVillagers = ambientActors.map(actor => actor.object);
 
   function makeMarker(id) {
     if (id === "phone") {
@@ -357,5 +360,5 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
   }
 
   setObjective();
-  return { start, interact, update, get cutsceneOpen() { return cutsceneOpen; } };
+  return { start, interact, update, npcModelTargets, get cutsceneOpen() { return cutsceneOpen; } };
 }
