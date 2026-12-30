@@ -61,6 +61,7 @@
   </div></div>
   <script type="module">
     import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x9aa99b);
@@ -319,6 +320,7 @@
       }
       group.position.set(x, 0, z);
       scene.add(group);
+      registerGlbTarget('house', group);
       return group;
     }
 
@@ -345,6 +347,7 @@
       }
       tree.position.set(x, 0, z);
       scene.add(tree);
+      registerGlbTarget('tree', tree);
       windObjects.push({ object: tree, phase: x * .11 + z * .07, strength: .018 });
     }
 
@@ -382,6 +385,7 @@
       }
       palm.position.set(x, 0, z);
       scene.add(palm);
+      registerGlbTarget('palm', palm);
       windObjects.push({ object: palm, phase: x * .09 + z * .13, strength: .032 });
     }
     [[-52,-18,1.1],[48,-48,1.25],[55,20,.95],[-58,38,1.2],[12,-82,1.15],[-8,52,.9]].forEach(p => createPalm(...p));
@@ -420,7 +424,7 @@
       scene.add(pole);
     }
 
-    // Temporary player mesh; a rigged character will replace this in a later phase.
+    // Temporary player mesh; a rigged character can replace this through the GLB manifest.
     const player = new THREE.Group();
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(.48, 1.05, 4, 8), material(0x293c3b));
     body.position.y = 1.25;
@@ -438,6 +442,82 @@
     player.add(hair);
     player.position.set(0, 0, 18);
     scene.add(player);
+
+    // GLB / glTF asset pipeline. Procedural meshes remain as safe fallbacks until
+    // real optimized models are placed in /assets/models and listed in manifest.json.
+    const gltfLoader = new GLTFLoader();
+    const glbStatus = document.createElement('span');
+    glbStatus.id = 'asset-status';
+    glbStatus.textContent = 'GLB ASSETS · FALLBACK MODELS';
+    glbStatus.style.cssText = 'display:block;margin-top:4px;color:#d6c18a;font-size:9px;letter-spacing:.06em';
+    document.getElementById('status').appendChild(glbStatus);
+
+    const glbTargets = {
+      player: { object: player, scale: 1, offset: new THREE.Vector3(0, 0, 0) },
+      house: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) },
+      tree: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) },
+      palm: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) }
+    };
+
+    function registerGlbTarget(type, object) {
+      if (glbTargets[type]?.objects) glbTargets[type].objects.push(object);
+    }
+
+    async function loadGlbManifest() {
+      try {
+        const response = await fetch('./assets/models/manifest.json', { cache: 'no-cache' });
+        if (!response.ok) throw new Error(`Manifest HTTP ${response.status}`);
+        const manifest = await response.json();
+        const entries = Object.entries(manifest.models || {}).filter(([, path]) => typeof path === 'string' && path.trim());
+        if (!entries.length) {
+          glbStatus.textContent = 'GLB PIPELINE READY · ADD MODELS TO MANIFEST';
+          return;
+        }
+        let loaded = 0;
+        let failed = 0;
+        await Promise.all(entries.map(async ([type, path]) => {
+          const target = glbTargets[type];
+          if (!target) return;
+          try {
+            const gltf = await gltfLoader.loadAsync(new URL(path, document.baseURI).href);
+            const source = gltf.scene;
+            source.traverse(node => {
+              if (node.isMesh) {
+                node.castShadow = true;
+                node.receiveShadow = true;
+                if (node.material) {
+                  const mats = Array.isArray(node.material) ? node.material : [node.material];
+                  for (const mat of mats) {
+                    if ('envMapIntensity' in mat) mat.envMapIntensity = 0.8;
+                    if ('roughness' in mat && mat.roughness < 0.12) mat.roughness = 0.12;
+                  }
+                }
+              }
+            });
+            const instances = target.objects?.length ? target.objects : [target.object];
+            for (const instance of instances) {
+              if (!instance) continue;
+              const model = source.clone(true);
+              model.scale.setScalar(target.scale);
+              model.position.copy(target.offset);
+              instance.add(model);
+              // Hide the lightweight placeholder only after the real asset loaded.
+              for (const child of [...instance.children]) {
+                if (child !== model && child.isMesh) child.visible = false;
+              }
+            }
+            loaded++;
+          } catch (error) {
+            failed++;
+            console.warn(`GLB load failed (${type}):`, error);
+          }
+        }));
+        glbStatus.textContent = `GLB ASSETS · ${loaded} LOADED${failed ? ` · ${failed} FAILED` : ''}`;
+      } catch (error) {
+        glbStatus.textContent = 'GLB PIPELINE READY · NO MANIFEST YET';
+        console.info('GLB manifest not available; using procedural fallback models.', error);
+      }
+    }
 
     // First evidence point beside the old family home.
     const evidence = new THREE.Group();
@@ -542,6 +622,7 @@
     }
 
     animate();
+    loadGlbManifest();
 
     addEventListener('resize', () => {
       camera.aspect = innerWidth / innerHeight;
