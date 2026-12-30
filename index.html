@@ -504,120 +504,110 @@
       metal: material(0x777a72,.55),
       lamp: new THREE.MeshStandardMaterial({color:0xffe2a3,emissive:0x6c4b20,roughness:.35})
     };
+    // Ten distinct Sri Lankan village vehicle classes, one representative of each class.
     const vehicleSpecs = [
-      {type:"car",x:-9,z:42,yaw:0},{type:"tuk",x:9,z:8,yaw:Math.PI},
-      {type:"bike",x:-8,z:-24,yaw:.15},{type:"car",x:9,z:-48,yaw:Math.PI},
-      {type:"van",x:-9,z:-83,yaw:0},{type:"tuk",x:9,z:-12,yaw:Math.PI},
-      {type:"bike",x:8,z:58,yaw:Math.PI},{type:"pickup",x:-9,z:2,yaw:0},
-      {type:"tractor",x:42,z:-67,yaw:-.35},{type:"bike",x:-8,z:-64,yaw:.2}
+      {type:"car",x:-9,z:42,yaw:0},{type:"van",x:9,z:8,yaw:Math.PI},
+      {type:"tuk",x:-8,z:-24,yaw:.15},{type:"motorcycle",x:9,z:-48,yaw:Math.PI},
+      {type:"bicycle",x:-9,z:-83,yaw:0},{type:"bus",x:9,z:-12,yaw:Math.PI},
+      {type:"pickup",x:8,z:58,yaw:Math.PI},{type:"tractor",x:-9,z:2,yaw:0},
+      {type:"lorry",x:42,z:-67,yaw:-.35},{type:"scooter",x:-8,z:-64,yaw:.2}
     ];
     function buildVehicle(spec,index) {
-      const group = new THREE.Group();
-      const paint = vehicleMaterials.body[index];
-      const addBox = (w,h,d,mat,x,y,z) => {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
-        mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true; group.add(mesh); return mesh;
-      };
-      const addWheel = (x,y,z,r=.34) => {
-        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(r,r,.18,10),vehicleMaterials.rubber);
-        wheel.rotation.z=Math.PI/2; wheel.position.set(x,y,z); wheel.castShadow=true; group.add(wheel);
-        const hub = new THREE.Mesh(new THREE.CylinderGeometry(r*.34,r*.34,.19,8),vehicleMaterials.metal);
-        hub.rotation.z=Math.PI/2; hub.position.copy(wheel.position); group.add(hub);
-      };
-      if(spec.type==="bike") {
-        addBox(.28,.48,1.25,paint,0,.78,0);
-        addBox(.72,.12,.34,vehicleMaterials.metal,0,.53,-.48);
-        addBox(.08,.5,.08,vehicleMaterials.metal,0,1.08,-.55);
-        addWheel(0,.38,-.72,.34); addWheel(0,.38,.72,.34);
-        addBox(.5,.1,.34,vehicleMaterials.rubber,0,1.05,.18);
-      } else if(spec.type==="tuk") {
-        addBox(1.35,.72,1.65,paint,0,.83,.05);
-        addBox(1.18,.72,.85,vehicleMaterials.glass,0,1.47,-.12);
-        addBox(1.42,.12,1.7,vehicleMaterials.metal,0,.45,.05);
-        addWheel(-.52,.34,-.62,.32); addWheel(.52,.34,-.62,.32); addWheel(0,.34,.75,.32);
-        addBox(.12,.32,.12,vehicleMaterials.metal,-.56,1.45,.54);
-        addBox(.12,.32,.12,vehicleMaterials.metal,.56,1.45,.54);
+      const group=new THREE.Group(), paint=vehicleMaterials.body[index];
+      const box=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m;};
+      const wheel=(x,y,z,r=.34)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.18,10),vehicleMaterials.rubber);m.rotation.z=Math.PI/2;m.position.set(x,y,z);m.castShadow=true;group.add(m);const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.34,r*.34,.19,8),vehicleMaterials.metal);hub.rotation.z=Math.PI/2;hub.position.copy(m.position);group.add(hub);};
+      if(spec.type==="motorcycle"||spec.type==="bicycle"||spec.type==="scooter"){
+        const scooter=spec.type==="scooter", bicycle=spec.type==="bicycle";
+        box(scooter?.42:.25,scooter?.55:.28,scooter?.8:1.05,paint,0,scooter?.78:.83,0);
+        box(.72,.08,.12,vehicleMaterials.metal,0,1.12,-.48);
+        box(.08,.42,.08,vehicleMaterials.metal,0,.95,-.55);
+        wheel(0,.34,-.68,bicycle?.29:.34);wheel(0,.34,.68,bicycle?.29:.34);
+        if(bicycle){box(.07,.07,.72,vehicleMaterials.metal,0,.68,0);box(.48,.08,.08,vehicleMaterials.metal,0,1.02,.1);}
+        else box(.48,.1,.35,vehicleMaterials.rubber,0,1.05,.18);
+      } else if(spec.type==="tuk"){
+        box(1.35,.72,1.65,paint,0,.83,.05);box(1.18,.72,.85,vehicleMaterials.glass,0,1.47,-.12);
+        box(1.42,.12,1.7,vehicleMaterials.metal,0,.45,.05);
+        wheel(-.52,.34,-.62,.32);wheel(.52,.34,-.62,.32);wheel(0,.34,.75,.32);
       } else {
-        const isVan=spec.type==="van", isTractor=spec.type==="tractor", isPickup=spec.type==="pickup";
-        const length=isTractor?2.5:isVan?3.4:3.0;
-        addBox(isTractor?1.55:1.8,.62,length,paint,0,.72,0);
-        if(isTractor) {
-          addBox(1.15,.85,1.15,vehicleMaterials.glass,0,1.42,-.35);
-          addWheel(-.72,.42,-.78,.48); addWheel(.72,.42,-.78,.48);
-          addWheel(-.56,.34,.82,.31); addWheel(.56,.34,.82,.31);
-          addBox(.12,.9,.12,vehicleMaterials.metal,.55,1.65,.48);
-        } else {
-          addBox(1.58,.78,isVan?1.85:1.35,vehicleMaterials.glass,0,1.38,-.36);
-          if(isPickup) addBox(1.72,.48,1.15,paint,0,1.05,.95);
-          addWheel(-.86,.38,-.92,.38); addWheel(.86,.38,-.92,.38);
-          addWheel(-.86,.38,.92,.38); addWheel(.86,.38,.92,.38);
-          addBox(.28,.16,.08,vehicleMaterials.lamp,-.57,.88,-length/2-.02);
-          addBox(.28,.16,.08,vehicleMaterials.lamp,.57,.88,-length/2-.02);
+        const bus=spec.type==="bus",van=spec.type==="van",tractor=spec.type==="tractor",pickup=spec.type==="pickup",lorry=spec.type==="lorry";
+        const width=bus?2.5:tractor?1.55:2.0,length=bus?6.0:van?3.8:lorry?4.6:3.2;
+        box(width,.68,length,paint,0,.76,0);
+        if(tractor){
+          box(1.15,.85,1.15,vehicleMaterials.glass,0,1.42,-.35);
+          wheel(-.72,.42,-.78,.48);wheel(.72,.42,-.78,.48);wheel(-.56,.34,.82,.31);wheel(.56,.34,.82,.31);
+          box(.12,.9,.12,vehicleMaterials.metal,.55,1.65,.48);
+        }else{
+          const cabLength=bus?2.4:van?2.0:pickup?1.4:1.6;
+          box(width*.88,.9,cabLength,vehicleMaterials.glass,0,1.48,-length*.27);
+          if(pickup||lorry)box(width*.92,.55,length*.42,paint,0,1.05,length*.29);
+          const axleZ=length*.32;
+          wheel(-width*.48,.4,-axleZ,.4);wheel(width*.48,.4,-axleZ,.4);
+          wheel(-width*.48,.4,axleZ,.4);wheel(width*.48,.4,axleZ,.4);
+          if(bus)for(let side of [-1,1])for(let row=0;row<5;row++)box(.035,.38,.52,vehicleMaterials.glass,side*(width*.49),1.48,-2+row*.85);
+          box(.3,.16,.08,vehicleMaterials.lamp,-width*.28,.9,-length/2);
+          box(.3,.16,.08,vehicleMaterials.lamp,width*.28,.9,-length/2);
         }
       }
-      group.position.set(spec.x,0,spec.z); group.rotation.y=spec.yaw; vehicleRoot.add(group);
-      return group;
+      group.position.set(spec.x,0,spec.z);group.rotation.y=spec.yaw;vehicleRoot.add(group);return group;
     }
-    const villageVehicles = vehicleSpecs.map(buildVehicle);
+    const villageVehicles=vehicleSpecs.map(buildVehicle);
 
-    // Thirty lightweight animal models around paddy fields and village yards.
-    // Four species are procedurally assembled from shared low-poly geometry.
-    const animalRoot = new THREE.Group();
-    scene.add(animalRoot);
-    const animalMaterials = {
-      cow: material(0xd2c8ad,.98), cowPatch: material(0x403a32,.98),
-      goat: material(0xb9a080,.98), dog: material(0x9a7653,.98),
-      chicken: material(0xc5a45e,.98), dark: material(0x29231d,.95)
-    };
-    const animalActors = [];
-    function buildAnimal(kind,index,x,z) {
-      const group = new THREE.Group();
-      const bodyMat = animalMaterials[kind];
-      const body = new THREE.Mesh(new THREE.SphereGeometry(kind==="chicken"?.28:kind==="dog"?.38:kind==="goat"?.42:.58,10,8),bodyMat);
-      body.scale.set(kind==="chicken"?1.15:1.45,kind==="chicken"?.9:.82,kind==="cow"?1.0:.82);
-      body.position.y=kind==="chicken"?.42:kind==="cow"?.95:kind==="dog"?.48:.68;
-      body.castShadow=true; group.add(body);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(kind==="cow"?.27:kind==="chicken"?.17:.21,9,7),bodyMat);
-      head.position.set(0,body.position.y+(kind==="cow"?.28:.12),kind==="cow"?-.55:-.35); group.add(head);
-      if(kind==="cow") {
-        for(const side of [-1,1]) {
-          const patch=new THREE.Mesh(new THREE.SphereGeometry(.23,7,6),animalMaterials.cowPatch);
-          patch.scale.set(.7,.85,.18); patch.position.set(side*.28,.98,.02); group.add(patch);
-          const horn=new THREE.Mesh(new THREE.ConeGeometry(.055,.28,5),animalMaterials.goat);
-          horn.position.set(side*.19,1.42,-.58); horn.rotation.z=side*.28; group.add(horn);
-        }
-      } else if(kind==="goat") {
-        for(const side of [-1,1]) {
-          const horn=new THREE.Mesh(new THREE.ConeGeometry(.045,.3,5),animalMaterials.dark);
-          horn.position.set(side*.14,1.02,-.42); horn.rotation.z=side*.45; group.add(horn);
-        }
-      } else if(kind==="chicken") {
-        const comb=new THREE.Mesh(new THREE.SphereGeometry(.09,6,5),new THREE.MeshStandardMaterial({color:0x9d3026}));
-        comb.position.set(0,.72,-.42); group.add(comb);
-        const beak=new THREE.Mesh(new THREE.ConeGeometry(.07,.18,5),animalMaterials.chicken);
-        beak.rotation.x=-Math.PI/2; beak.position.set(0,.43,-.57); group.add(beak);
+    // Thirty distinct animal species, represented by lightweight species-specific 3D silhouettes.
+    const animalRoot=new THREE.Group();scene.add(animalRoot);
+    const animalActors=[];
+    const animalSpecies=[
+      ["cow",0xd2c8ad,1.0],["water buffalo",0x393b38,1.08],["goat",0xb9a080,.78],["sheep",0xd7d0bd,.78],["dog",0x9a7653,.7],
+      ["cat",0x77716a,.48],["chicken",0xc5a45e,.38],["rooster",0x8c4b32,.43],["duck",0x8b7650,.43],["goose",0xc8c5b7,.58],
+      ["turkey",0x76513d,.72],["pigeon",0x858d91,.36],["crow",0x252a2a,.38],["parrot",0x26934e,.4],["peacock",0x246a8a,.72],
+      ["myna",0x443b31,.32],["sparrow",0x98754d,.25],["owl",0x79664e,.46],["bat",0x403a48,.34],["monkey",0x98704f,.62],
+      ["langur",0xb9b5a9,.72],["elephant",0x777d7d,1.55],["deer",0xa9794d,.92],["wild boar",0x594638,.78],["rabbit",0xc5b9a7,.38],
+      ["squirrel",0x9b6338,.3],["mongoose",0x8b7659,.36],["monitor lizard",0x59634c,.48],["tortoise",0x4c6041,.42],["frog",0x598b4d,.24]
+    ];
+    function buildAnimal(species,index,x,z){
+      const [kind,color,size]=animalSpecies.find(s=>s[0]===species);
+      const group=new THREE.Group(),fur=new THREE.MeshStandardMaterial({color,roughness:.96}),dark=material(0x29231d,.95);
+      const sphere=(sx,sy,sz,px,py,pz,mat=fur)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,9,7),mat);m.scale.set(sx,sy,sz);m.position.set(px,py,pz);m.castShadow=true;group.add(m);return m;};
+      const bodyY=kind==="elephant"?.95:kind==="cow"||kind==="water buffalo"?.7:.42;
+      sphere((kind==="elephant"?.8:.48)*size,(kind==="tortoise"?.23:.34)*size,(kind==="elephant"?.95:.65)*size,0,bodyY,0);
+      const bird=["chicken","rooster","duck","goose","turkey","pigeon","crow","parrot","peacock","myna","sparrow","owl"].includes(kind);
+      if(bird){
+        sphere(.19*size,.2*size,.2*size,0,bodyY+.16*size,-.36*size);
+        const beak=new THREE.Mesh(new THREE.ConeGeometry(.055*size,.2*size,5),material(0xd5a34d));beak.rotation.x=-Math.PI/2;beak.position.set(0,bodyY+.12*size,-.58*size);group.add(beak);
+        if(kind==="peacock")sphere(.28*size,.5*size,.09*size,0,bodyY+.05*size,.65*size,new THREE.MeshStandardMaterial({color:0x176d83}));
+        if(kind==="rooster")sphere(.07,.13,.07,0,bodyY+.37*size,-.4*size,new THREE.MeshStandardMaterial({color:0xa52f25}));
+        if(kind==="owl")for(let side of [-1,1])sphere(.075,.075,.05,side*.1*size,bodyY+.2*size,-.52*size,material(0xe2c878));
       } else {
-        const tail=new THREE.Mesh(new THREE.ConeGeometry(.09,.38,6),bodyMat);
-        tail.rotation.x=Math.PI/2; tail.position.set(0,.72,.43); group.add(tail);
+        const headY=bodyY+(kind==="elephant"?.4:.22)*size;
+        sphere((kind==="elephant"?.32:.2)*size,(kind==="elephant"?.3:.22)*size,(kind==="elephant"?.3:.22)*size,0,headY,-.55*size);
+        if(kind==="elephant")sphere(.1,.5,.1,0,headY-.3,-.78*size,fur);
+        if(["cow","water buffalo","goat","sheep","deer"].includes(kind))for(let side of [-1,1]){
+          const horn=new THREE.Mesh(new THREE.ConeGeometry(.055*size,.35*size,5),material(kind==="deer"?0x9c805c:0xe0d4b8));horn.position.set(side*.16*size,headY+.25*size,-.56*size);horn.rotation.z=side*.3;group.add(horn);
+        }
+        if(["monkey","langur","squirrel","mongoose","cat","dog"].includes(kind)){
+          const tail=new THREE.Mesh(new THREE.CatmullRomCurve3([new THREE.Vector3(0,bodyY,.42*size),new THREE.Vector3(.12*size,bodyY+.35*size,.75*size),new THREE.Vector3(.2*size,bodyY+.5*size,.95*size)]),fur);
+          const tailMesh=new THREE.Mesh(new THREE.TubeGeometry(tail.geometry,8,.045*size,5,false),fur);group.add(tailMesh);
+        }
+        if(kind==="rabbit")for(let side of [-1,1])sphere(.07,.3,.06,side*.1,headY+.27,-.55*size);
+        if(kind==="tortoise")sphere(.43*size,.27*size,.48*size,0,bodyY+.1*size,0,material(0x465b36));
+        if(kind==="frog")sphere(.08,.08,.06,-.12,.58*size,-.35*size,material(0xe1c96b));
       }
-      const legCount=kind==="chicken"?2:4;
-      for(let leg=0;leg<legCount;leg++) {
-        const lx=legCount===2?(leg===0?-.12:.12):(leg%2?-.23:.23);
-        const lz=legCount===2?0:(leg<2?-.28:.28);
-        const h=kind==="cow"?.58:kind==="goat"?.42:kind==="dog"?.3:.25;
-        const limb=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,h,6),animalMaterials.dark);
-        limb.position.set(lx,h/2,lz); group.add(limb);
+      const legs=bird?2:kind==="snake"?0:4;
+      for(let n=0;n<legs;n++){
+        const lx=legs===2?(n?-.12:.12):(n%2?-.22:.22),lz=legs===2?0:(n<2?-.28:.28);
+        const h=(kind==="elephant"?.48:kind==="deer"?.42:.28)*size;
+        const leg=new THREE.Mesh(new THREE.CylinderGeometry(.035*size,.055*size,h,6),dark);
+        leg.position.set(lx*size,h/2,lz*size);group.add(leg);
       }
-      group.position.set(x,0,z);
-      animalRoot.add(group);
-      const phase=(index*2.399)%Math.PI*2;
-      animalActors.push({object:group,homeX:x,homeZ:z,phase,radius:kind==="cow"?2.2:kind==="goat"?2.8:kind==="dog"?3.8:1.8,speed:kind==="dog"?.42:kind==="chicken"?.22:.14,kind});
+      group.scale.setScalar(size);group.position.set(x,0,z);animalRoot.add(group);
+      animalActors.push({object:group,homeX:x,homeZ:z,phase:index*2.399,radius:.8+(index%4)*.45,speed:.1+(index%3)*.035,kind});
     }
-    const animalSpawns = [
-      ["cow",-72,-68],["cow",-56,-76],["cow",-34,-82],["cow",-8,-83],["cow",18,-82],["cow",42,-80],["cow",65,-67],["cow",-80,-48],
-      ["goat",-62,-43],["goat",-45,-48],["goat",-25,-60],["goat",-4,-62],["goat",20,-55],["goat",43,-48],["goat",63,-42],["goat",76,-25],
-      ["dog",-27,9],["dog",28,18],["dog",-48,9],["dog",51,8],["dog",-6,-28],["dog",8,38],
-      ["chicken",-24,-2],["chicken",-18,-1],["chicken",-22,-7],["chicken",25,-29],["chicken",29,-27],["chicken",27,-34],["chicken",45,28],["chicken",48,30]
+    const animalSpawns=[
+      ["cow",-72,-68],["water buffalo",-56,-76],["goat",-34,-82],["sheep",-8,-83],["dog",18,-82],
+      ["cat",42,-80],["chicken",65,-67],["rooster",-80,-48],["duck",-62,-43],["goose",-45,-48],
+      ["turkey",-25,-60],["pigeon",-4,-62],["crow",20,-55],["parrot",43,-48],["peacock",63,-42],
+      ["myna",76,-25],["sparrow",-27,9],["owl",28,18],["bat",-48,9],["monkey",51,8],
+      ["langur",-6,-28],["elephant",8,38],["deer",-24,-2],["wild boar",-18,-1],["rabbit",-22,-7],
+      ["squirrel",25,-29],["mongoose",29,-27],["monitor lizard",27,-34],["tortoise",45,28],["frog",48,30]
     ];
     animalSpawns.forEach((spawn,index)=>buildAnimal(spawn[0],index,spawn[1],spawn[2]));
 
