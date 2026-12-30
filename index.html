@@ -1155,10 +1155,12 @@
       const gait = isMoving ? clock.elapsedTime * (keys.shift ? 11 : 7) : 0;
       const swing = isMoving ? Math.sin(gait) * .48 : 0;
       const idleBreath = Math.sin(clock.elapsedTime * 1.7) * .018;
-      if (playerVisualModel) {
+      if (playerVisualModel && playerAnimationControllers.length === 0) {
+        // Use procedural bone motion only when the loaded player model has no real clips.
+        // Rigged GLBs are driven exclusively by their AnimationMixer clips to avoid
+        // overwriting skeletal keyframes or accumulating vertical root drift.
         const playerAction = keys.shift && isMoving ? "sprint" : isMoving ? "walk" : "idle_breathe";
         updateCharacterAnimation(playerVisualModel, playerAction, clock.elapsedTime, 0);
-        playerVisualModel.position.y += Math.abs(Math.sin(clock.elapsedTime * (isMoving ? 12 : 1.7))) * (isMoving ? .02 : .005);
       }
       const runBounce = isMoving ? Math.abs(Math.sin(gait * 2)) * (keys.shift ? .045 : .022) : 0;
       proceduralRig.leftLeg.rotation.x = swing;
