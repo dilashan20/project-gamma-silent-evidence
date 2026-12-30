@@ -43,7 +43,7 @@
     <div id="mission"><small>CHAPTER 01 · නැවත පැමිණීම</small><div id="objective">පැරණි නිවස අසල ඇති සාක්ෂිය පරීක්ෂා කරන්න.</div></div>
     <div id="prompt"><kbd>E</kbd> සාක්ෂිය පරීක්ෂා කරන්න</div>
     <div id="toast"></div>
-    <div id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ගමන් කරන්න<br><kbd>Mouse</kbd> කැමරාව හරවන්න · <kbd>E</kbd> අන්තර්ක්‍රියා</div>
+    <div id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ගමන් කරන්න<br><kbd>Shift</kbd> වේගයෙන් දුවන්න<br><kbd>Mouse</kbd> කැමරාව හරවන්න · <kbd>E</kbd> අන්තර්ක්‍රියා</div>
     <div id="status">PROTOTYPE 0.2 · WEBGL<br>මීදුම්ගම — පළමු පරීක්ෂණ ප්‍රදේශය</div>
   </div>
   <div id="start"><div class="panel">
@@ -261,7 +261,7 @@
 
         if (move.lengthSq() > 0) {
           move.normalize();
-          player.position.addScaledVector(move, dt * 7);
+          player.position.addScaledVector(move, dt * (keys.shift ? 11 : 7));
           player.rotation.y = Math.atan2(-move.x, -move.z);
         }
 
