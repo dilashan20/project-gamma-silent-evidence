@@ -28,6 +28,13 @@
     #quality{background:#1b251e;color:#f5f2e9;border:1px solid #8d987d;border-radius:4px;padding:5px;font:inherit}
     #perf{display:block;margin-top:5px;color:#bcb9a9;font-size:10px}
     kbd{font:inherit;border:1px solid #ffffff55;border-radius:4px;padding:1px 5px;background:#ffffff12;color:#fff}
+    #mobile-controls{display:none;position:fixed;inset:0;z-index:4;pointer-events:none;touch-action:none}
+    #stick-base{position:absolute;left:22px;bottom:24px;width:116px;height:116px;border:2px solid #ffffff66;border-radius:50%;background:#0b100d66;pointer-events:auto;touch-action:none}
+    #stick-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%);border-radius:50%;background:#d6c18a99;border:1px solid #fff9}
+    .touch-btn{position:absolute;right:22px;bottom:30px;width:66px;height:66px;border-radius:50%;border:1px solid #e8d39b;background:#18251dcc;color:#fff;font-weight:700;pointer-events:auto;touch-action:none;margin:0;padding:0}
+    #run-touch{right:98px;bottom:42px;width:54px;height:54px;font-size:11px}
+    #interact-touch{right:22px;bottom:112px;width:58px;height:58px;font-size:12px}
+    @media (pointer:coarse),(max-width:800px){#mobile-controls.active{display:block}#help{display:none}canvas{touch-action:none}#graphics{top:auto;bottom:14px;right:12px;transform:scale(.88);transform-origin:bottom right}#status{display:none}#mission{max-width:48vw!important}#brand{max-width:44vw}#brand strong{font-size:14px!important}}
     #start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#07100bd9,#07100b9c),radial-gradient(ellipse at center,#355141,#0a100d);z-index:5;color:white;text-align:center;padding:24px}
     #start .panel{max-width:600px}
     #start .eyebrow{font-size:10px;letter-spacing:.3em;color:#d6c18a}
@@ -50,6 +57,11 @@
     <div id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ගමන් කරන්න<br><kbd>Shift</kbd> වේගයෙන් දුවන්න<br><kbd>Mouse</kbd> කැමරාව හරවන්න · <kbd>E</kbd> අන්තර්ක්‍රියා</div>
     <div id="status">ENVIRONMENT BUILD 0.6 · WEBGL<br>මීදුම්ගම — පළමු පරීක්ෂණ ප්‍රදේශය</div>
     <div id="graphics"><label>GRAPHICS <select id="quality"><option value="low" selected>LOW · HD 4400</option><option value="medium">MEDIUM</option><option value="high">HIGH</option></select></label><span id="perf">Performance mode</span></div>
+  </div>
+  <div id="mobile-controls" aria-label="Touch controls">
+    <div id="stick-base"><div id="stick-knob"></div></div>
+    <button class="touch-btn" id="interact-touch" type="button">USE</button>
+    <button class="touch-btn" id="run-touch" type="button">RUN</button>
   </div>
   <div id="start"><div class="panel">
     <div class="eyebrow">A SRI LANKAN CINEMATIC CRIME MYSTERY</div>
@@ -673,7 +685,7 @@
     const toast = document.getElementById('toast');
 
     renderer.domElement.addEventListener('click', () => {
-      if (started) renderer.domElement.requestPointerLock?.();
+      if (started && !matchMedia('(pointer:coarse)').matches) renderer.domElement.requestPointerLock?.();
     });
 
     document.addEventListener('mousemove', event => {
@@ -682,6 +694,56 @@
         pitch = Math.max(-.05, Math.min(.7, pitch + event.movementY * .0018));
       }
     });
+
+    // Touch camera: drag the right/central screen area to orbit the camera.
+    let cameraTouchId = null, lastTouchX = 0, lastTouchY = 0;
+    renderer.domElement.addEventListener('pointerdown', event => {
+      if (!started || event.pointerType !== 'touch' || event.clientX < innerWidth * .34) return;
+      cameraTouchId = event.pointerId; lastTouchX = event.clientX; lastTouchY = event.clientY;
+      renderer.domElement.setPointerCapture(event.pointerId);
+    });
+    renderer.domElement.addEventListener('pointermove', event => {
+      if (event.pointerId !== cameraTouchId) return;
+      const dx = event.clientX - lastTouchX, dy = event.clientY - lastTouchY;
+      lastTouchX = event.clientX; lastTouchY = event.clientY;
+      yaw -= dx * .006;
+      pitch = Math.max(-.05, Math.min(.7, pitch + dy * .004));
+    });
+    const endCameraTouch = event => { if (event.pointerId === cameraTouchId) cameraTouchId = null; };
+    renderer.domElement.addEventListener('pointerup', endCameraTouch);
+    renderer.domElement.addEventListener('pointercancel', endCameraTouch);
+
+    // Virtual joystick drives the same WASD movement system as desktop.
+    const mobileControls = document.getElementById('mobile-controls');
+    const stickBase = document.getElementById('stick-base');
+    const stickKnob = document.getElementById('stick-knob');
+    let stickPointer = null;
+    function resetStick() {
+      stickPointer = null; keys.w = keys.a = keys.s = keys.d = false;
+      stickKnob.style.transform = 'translate(-50%,-50%)';
+    }
+    stickBase.addEventListener('pointerdown', event => {
+      if (!started) return;
+      stickPointer = event.pointerId; stickBase.setPointerCapture(event.pointerId);
+      updateStick(event);
+    });
+    function updateStick(event) {
+      if (event.pointerId !== stickPointer) return;
+      const rect = stickBase.getBoundingClientRect();
+      const dx = event.clientX - (rect.left + rect.width / 2);
+      const dy = event.clientY - (rect.top + rect.height / 2);
+      const limit = 36, length = Math.hypot(dx, dy), scale = length > limit ? limit / length : 1;
+      const x = dx * scale, y = dy * scale;
+      stickKnob.style.transform = `translate(calc(-50% + ${x}px),calc(-50% + ${y}px))`;
+      keys.a = x < -12; keys.d = x > 12; keys.w = y < -12; keys.s = y > 12;
+    }
+    stickBase.addEventListener('pointermove', updateStick);
+    stickBase.addEventListener('pointerup', resetStick);
+    stickBase.addEventListener('pointercancel', resetStick);
+    const runTouch = document.getElementById('run-touch');
+    runTouch.addEventListener('pointerdown', event => { event.preventDefault(); keys.shift = true; });
+    ['pointerup','pointercancel','pointerleave'].forEach(type => runTouch.addEventListener(type, () => keys.shift = false));
+    document.getElementById('interact-touch').addEventListener('click', interact);
 
     function interact() {
       if (!started || found || player.position.distanceTo(evidence.position) >= 3.6) return;
@@ -694,6 +756,7 @@
 
     document.getElementById('begin').onclick = () => {
       started = true;
+      mobileControls.classList.add('active');
       document.getElementById('start').style.display = 'none';
     };
 
