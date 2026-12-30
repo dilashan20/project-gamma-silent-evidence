@@ -71,6 +71,16 @@
     <p>මීදුම්ගමට කවිඳු නැවත පැමිණ ඇත. ඔහුගේ පියාගේ පැරණි නිවස අසල සැඟවුණු දෙයක් තිබේ.<br>මීදුම්ගම පරිසරය සංවර්ධනය වෙමින් පවතී.</p>
     <button id="begin">ගමට ඇතුළු වන්න</button>
   </div></div>
+  <div id="startup-error" style="display:none;position:fixed;z-index:20;inset:auto 12px 12px;background:#321b1b;color:#fff;border:1px solid #ff8d8d;border-radius:10px;padding:14px;font:13px/1.5 system-ui;white-space:pre-wrap;max-height:40vh;overflow:auto"></div>
+  <script>
+    (() => {
+      const box = document.getElementById('startup-error');
+      const show = (message) => { box.style.display = 'block'; box.textContent = '3D STARTUP ERROR\\n' + String(message).slice(0, 1200); };
+      window.addEventListener('error', e => show(e.message || e.error || 'Unknown script error'), true);
+      window.addEventListener('unhandledrejection', e => show(e.reason?.stack || e.reason || 'Unhandled promise rejection'));
+      window.addEventListener('lastclue:ready', () => { box.style.display = 'none'; });
+    })();
+  </script>
   <script>
     // Keep the Start button responsive even if the 3D module fails during initialization.
     document.getElementById('begin').addEventListener('click', () => {
@@ -838,6 +848,7 @@
     }
 
     animate();
+    window.dispatchEvent(new Event('lastclue:ready'));
     loadGlbManifest();
 
     addEventListener('resize', () => {
