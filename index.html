@@ -48,7 +48,7 @@
     <div id="prompt"><kbd>E</kbd> සාක්ෂිය පරීක්ෂා කරන්න</div>
     <div id="toast"></div>
     <div id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ගමන් කරන්න<br><kbd>Shift</kbd> වේගයෙන් දුවන්න<br><kbd>Mouse</kbd> කැමරාව හරවන්න · <kbd>E</kbd> අන්තර්ක්‍රියා</div>
-    <div id="status">PROTOTYPE 0.4 · WEBGL<br>මීදුම්ගම — පළමු පරීක්ෂණ ප්‍රදේශය</div>
+    <div id="status">ENVIRONMENT BUILD 0.5 · WEBGL<br>මීදුම්ගම — පළමු පරීක්ෂණ ප්‍රදේශය</div>
     <div id="graphics"><label>GRAPHICS <select id="quality"><option value="low" selected>LOW · HD 4400</option><option value="medium">MEDIUM</option><option value="high">HIGH</option></select></label><span id="perf">Performance mode</span></div>
   </div>
   <div id="start"><div class="panel">
@@ -56,7 +56,7 @@
     <h1>THE LAST CLUE</h1>
     <div class="si">අවසන් හෝඩුවාව</div>
     <div class="tagline">EVERY SECRET LEAVES A CLUE.</div>
-    <p>මීදුම්ගමට කවිඳු නැවත පැමිණ ඇත. ඔහුගේ පියාගේ පැරණි නිවස අසල සැඟවුණු දෙයක් තිබේ.<br>මෙය පළමු playable environment prototype එකයි.</p>
+    <p>මීදුම්ගමට කවිඳු නැවත පැමිණ ඇත. ඔහුගේ පියාගේ පැරණි නිවස අසල සැඟවුණු දෙයක් තිබේ.<br>මීදුම්ගම පරිසරය සංවර්ධනය වෙමින් පවතී.</p>
     <button id="begin">ගමට ඇතුළු වන්න</button>
   </div></div>
   <script type="module">
@@ -212,29 +212,88 @@
     path.position.set(-23, .03, -6);
     scene.add(path);
 
+    // Detailed Sri Lankan village house kit: layered roof, veranda, framed openings and a raised plinth.
+    // Geometry stays deliberately light so the Low profile remains usable on integrated graphics.
     function createHouse(x, z, scale = 1, roofColor = 0x604638) {
       const group = new THREE.Group();
-      const walls = new THREE.Mesh(new THREE.BoxGeometry(9 * scale, 4.2 * scale, 7 * scale), new THREE.MeshStandardMaterial({ map: wallTexture, color: 0xffffff, roughness: .95 }));
-      walls.position.y = 2.1 * scale;
-      walls.castShadow = true;
-      walls.receiveShadow = true;
-      group.add(walls);
+      const wallMat = new THREE.MeshStandardMaterial({ map: wallTexture, color: 0xffffff, roughness: .96 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: roofColor, roughness: .88 });
+      const tileMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(roofColor).multiplyScalar(.78), roughness: .92 });
+      const woodMat = material(0x533b29);
+      const darkMat = material(0x273b3b, .55);
+      const concreteMat = material(0x77776b);
+      const add = (geometry, mat, px, py, pz, rz = 0, rx = 0) => {
+        const mesh = new THREE.Mesh(geometry, mat);
+        mesh.position.set(px * scale, py * scale, pz * scale);
+        mesh.rotation.set(rx, 0, rz);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        group.add(mesh);
+        return mesh;
+      };
 
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(7.1 * scale, 3 * scale, 4), material(roofColor));
-      roof.rotation.y = Math.PI / 4;
-      roof.position.y = 5.5 * scale;
-      roof.scale.z = .75;
-      roof.castShadow = true;
-      group.add(roof);
+      // Concrete plinth and the main plastered masonry volume.
+      add(new THREE.BoxGeometry(9.5, .42, 7.5), concreteMat, 0, .22, 0);
+      add(new THREE.BoxGeometry(9, 3.95, 7), wallMat, 0, 2.35, 0);
+      add(new THREE.BoxGeometry(9.25, .16, 7.25), material(0xd2c4a6), 0, 4.34, 0);
 
-      const door = new THREE.Mesh(new THREE.BoxGeometry(1.2 * scale, 2.4 * scale, .15), material(0x493326));
-      door.position.set(0, 1.2 * scale, 3.58 * scale);
-      group.add(door);
+      // Two pitched roof planes with deep overhangs.
+      add(new THREE.BoxGeometry(9.9, .24, 4.55), roofMat, 0, 5.35, -1.58, 0, -.48);
+      add(new THREE.BoxGeometry(9.9, .24, 4.55), roofMat, 0, 5.35, 1.58, 0, .48);
+      // Fine raised tile courses make the roof read as a tiled surface.
+      for (let row = 0; row < 6; row++) {
+        const dz = .43 + row * .61;
+        const y = 6.02 - row * .24;
+        add(new THREE.BoxGeometry(9.92, .045, .055), tileMat, 0, y, -dz, 0, -.48);
+        add(new THREE.BoxGeometry(9.92, .045, .055), tileMat, 0, y, dz, 0, .48);
+      }
+      add(new THREE.CylinderGeometry(.13, .13, 10.05, 8), tileMat, 0, 6.42, 0, 0, 0);
+      // Front and rear gable infill.
+      for (const side of [-1, 1]) {
+        const gable = new THREE.Mesh(new THREE.BufferGeometry(), wallMat);
+        const shape = new THREE.Shape();
+        shape.moveTo(-4.48 * scale, 4.3 * scale);
+        shape.lineTo(4.48 * scale, 4.3 * scale);
+        shape.lineTo(0, 6.45 * scale);
+        shape.closePath();
+        const geo = new THREE.ShapeGeometry(shape);
+        const face = new THREE.Mesh(geo, wallMat);
+        face.position.z = side * 3.505 * scale;
+        face.castShadow = true;
+        group.add(face);
+      }
 
-      for (const wx of [-2.8, 2.8]) {
-        const windowMesh = new THREE.Mesh(new THREE.BoxGeometry(1.2 * scale, 1.1 * scale, .12), material(0x34464a, .4));
-        windowMesh.position.set(wx * scale, 2.3 * scale, 3.58 * scale);
-        group.add(windowMesh);
+      // Veranda: shallow canopy, timber posts, beam and two entrance steps.
+      add(new THREE.BoxGeometry(5.2, .2, 2.5), roofMat, 0, 3.72, 4.45, 0, .08);
+      add(new THREE.BoxGeometry(5.35, .12, .12), woodMat, 0, 3.55, 5.62);
+      for (const px of [-2.35, 2.35]) {
+        add(new THREE.CylinderGeometry(.09, .12, 3.45, 7), woodMat, px, 1.85, 5.35);
+        add(new THREE.BoxGeometry(.34, .16, .34), concreteMat, px, .18, 5.35);
+      }
+      add(new THREE.BoxGeometry(2.1, .22, .75), concreteMat, 0, .28, 4.05);
+      add(new THREE.BoxGeometry(1.65, .18, .55), concreteMat, 0, .12, 3.72);
+
+      // Timber door, casing and upper transom.
+      add(new THREE.BoxGeometry(1.45, 2.65, .16), woodMat, 0, 1.65, 3.57);
+      add(new THREE.BoxGeometry(1.12, 2.35, .09), material(0x68462e), 0, 1.63, 3.67);
+      add(new THREE.BoxGeometry(1.18, .12, .1), material(0x9a7950), 0, 2.35, 3.73);
+      add(new THREE.SphereGeometry(.055, 8, 6), material(0xd3b46d, .35), .39, 1.55, 3.75);
+
+      // Deep-set windows with timber surrounds, dark glass and simple shutters.
+      for (const wx of [-3.05, 3.05]) {
+        add(new THREE.BoxGeometry(1.65, 1.55, .18), woodMat, wx, 2.55, 3.58);
+        add(new THREE.BoxGeometry(1.35, 1.25, .1), darkMat, wx, 2.55, 3.69);
+        add(new THREE.BoxGeometry(1.48, .1, .12), material(0xb18b5d), wx, 3.28, 3.72);
+        add(new THREE.BoxGeometry(1.48, .1, .12), material(0xb18b5d), wx, 1.82, 3.72);
+        add(new THREE.BoxGeometry(.09, 1.4, .12), material(0xb18b5d), wx - .72, 2.55, 3.72);
+        add(new THREE.BoxGeometry(.09, 1.4, .12), material(0xb18b5d), wx + .72, 2.55, 3.72);
+        add(new THREE.BoxGeometry(.045, 1.12, .05), woodMat, wx, 2.55, 3.78);
+      }
+
+      // Side ventilation openings and a narrow rainwater ledge.
+      for (const side of [-1, 1]) {
+        add(new THREE.BoxGeometry(.12, .65, 1.15), woodMat, side * 4.56, 2.65, -.9, 0, Math.PI / 2);
+        add(new THREE.BoxGeometry(.18, .12, 7.35), concreteMat, side * 4.53, .55, 0);
       }
       group.position.set(x, 0, z);
       scene.add(group);
