@@ -1,3 +1,4 @@
+import { updateCharacterAnimation } from "./animation-library.js";
 // THE LAST CLUE — narrative campaign and mission runtime.
 // Sinhala-first dialogue with English subtitles. Voice acting can be added as licensed audio assets later.
 export function createStorySystem({ THREE, scene, player, evidence, toast }) {
@@ -263,8 +264,11 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
     const label = isFemale ? "ගම්වැසි කාන්තාව" : "ගම්වැසි පුද්ගලයා";
     const object = makeNpc(label, spawn.p, spawn.c, modelKey);
     object.userData.isAmbientVillager = true;
+    const npcActions = ["npc_idle","npc_shift_weight","npc_talk","npc_look_around","npc_listen","npc_explain","npc_wave","npc_laugh","npc_sweep","npc_carry"];
     return {
       object,
+      animationAction: npcActions[index % npcActions.length],
+      animationPhase: spawn.ph,
       home: [spawn.p[0], spawn.p[2]],
       radius: spawn.r,
       speed: spawn.s,
@@ -389,10 +393,7 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
       // Visible locomotion cue for static GLBs; rigged GLBs also play their walk clip.
       const gait = time * (actor.speed > .17 ? 8 : 6) + actor.phase;
       const imported = actor.object.children.find(child => child.userData?.isImportedHumanModel);
-      if (imported) {
-        imported.position.y = Math.abs(Math.sin(gait * 2)) * .035;
-        imported.rotation.z = Math.sin(gait) * .018;
-      }
+      updateCharacterAnimation(imported || actor.object, actor.animationAction, time, actor.animationPhase);
       const fallbackBody = actor.object.children.find(child => child.isMesh && child.geometry?.type === "CapsuleGeometry");
       if (fallbackBody) fallbackBody.position.y = 1.05 + Math.abs(Math.sin(gait * 2)) * .035;
       // Keep distant villagers out of the render pass; they reappear as the player approaches.
