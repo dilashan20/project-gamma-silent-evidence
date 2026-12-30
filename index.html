@@ -521,10 +521,10 @@
       addPart(leg, new THREE.BoxGeometry(.22, .025, .025), material(0x202729), [0, -.54, -.15]);
     }
     // Shoe uppers, toe caps and restrained lace marks.
-    for (const x of [-.19, .19]) {
-      addPart(player, new THREE.BoxGeometry(.25, .045, .18), material(0x514236), [x, .12, -.205]);
+    for (const leg of [leftLeg, rightLeg]) {
+      addPart(leg, new THREE.BoxGeometry(.25, .045, .18), material(0x514236), [0, -.80, -.205]);
       for (let lace = 0; lace < 3; lace++) {
-        addPart(player, new THREE.BoxGeometry(.12, .012, .018), buttonMat, [x, .145 + lace * .012, -.25 + lace * .045]);
+        addPart(leg, new THREE.BoxGeometry(.12, .012, .018), buttonMat, [0, -.775 + lace * .012, -.25 + lace * .045]);
       }
     }
     // Small belt line and shirt hem help the silhouette read at gameplay distance.
