@@ -64,7 +64,7 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x9aa99b);
-    scene.fog = new THREE.FogExp2(0x9aa99b, .012);
+    scene.fog = new THREE.FogExp2(0x9aa99b, .009);
 
     const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .1, 450);
     const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -111,8 +111,36 @@
     qualitySelect.addEventListener('change', () => applyQuality(qualitySelect.value));
     applyQuality('low');
 
+    // Small procedural textures add surface breakup without downloading heavy assets.
+    function makeSurfaceTexture(base, fleck, density = 9000) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = base; ctx.fillRect(0, 0, 256, 256);
+      let seed = 9173;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      for (let i = 0; i < density; i++) {
+        const a = .025 + rand() * .12;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = fleck;
+        const w = 1 + rand() * 3;
+        ctx.fillRect(rand() * 256, rand() * 256, w, w);
+      }
+      ctx.globalAlpha = 1;
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      return texture;
+    }
+    const grassTexture = makeSurfaceTexture('#526b3d', '#a2a56b', 7000);
+    grassTexture.repeat.set(28, 28);
+    const roadTexture = makeSurfaceTexture('#777367', '#c0b69b', 1800);
+    roadTexture.repeat.set(2, 24);
+    const wallTexture = makeSurfaceTexture('#c8b99a', '#f0e5cb', 1300);
+    wallTexture.repeat.set(2, 1);
     const material = (color, roughness = .9) => new THREE.MeshStandardMaterial({ color, roughness });
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), material(0x657d4c));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ map: grassTexture, color: 0xffffff, roughness: 1 }));
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
@@ -125,7 +153,7 @@
       scene.add(hill);
     }
 
-    const road = new THREE.Mesh(new THREE.PlaneGeometry(12, 190), material(0x77766a));
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(12, 190), new THREE.MeshStandardMaterial({ map: roadTexture, color: 0xffffff, roughness: 1 }));
     road.rotation.x = -Math.PI / 2;
     road.position.set(0, .025, -28);
     scene.add(road);
@@ -137,7 +165,7 @@
 
     function createHouse(x, z, scale = 1, roofColor = 0x604638) {
       const group = new THREE.Group();
-      const walls = new THREE.Mesh(new THREE.BoxGeometry(9 * scale, 4.2 * scale, 7 * scale), material(0xd1c5a8));
+      const walls = new THREE.Mesh(new THREE.BoxGeometry(9 * scale, 4.2 * scale, 7 * scale), new THREE.MeshStandardMaterial({ map: wallTexture, color: 0xffffff, roughness: .95 }));
       walls.position.y = 2.1 * scale;
       walls.castShadow = true;
       walls.receiveShadow = true;
@@ -317,7 +345,7 @@
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(innerWidth, innerHeight);
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
     });
   </script>
 </body>
