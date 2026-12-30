@@ -682,12 +682,19 @@
       const gait = isMoving ? clock.elapsedTime * (keys.shift ? 11 : 7) : 0;
       const swing = isMoving ? Math.sin(gait) * .48 : 0;
       const idleBreath = Math.sin(clock.elapsedTime * 1.7) * .018;
+      const runBounce = isMoving ? Math.abs(Math.sin(gait * 2)) * (keys.shift ? .045 : .022) : 0;
       proceduralRig.leftLeg.rotation.x = swing;
       proceduralRig.rightLeg.rotation.x = -swing;
-      proceduralRig.leftArm.rotation.x = -swing * .72;
-      proceduralRig.rightArm.rotation.x = swing * .72;
-      proceduralRig.torso.position.y = 1.35 + idleBreath + (isMoving ? Math.abs(Math.sin(gait * 2)) * .025 : 0);
+      proceduralRig.leftLeg.rotation.z = isMoving ? .025 : 0;
+      proceduralRig.rightLeg.rotation.z = isMoving ? -.025 : 0;
+      proceduralRig.leftArm.rotation.x = -swing * .72 - (isMoving ? .08 : 0);
+      proceduralRig.rightArm.rotation.x = swing * .72 - (isMoving ? .08 : 0);
+      proceduralRig.leftArm.rotation.z = -.035;
+      proceduralRig.rightArm.rotation.z = .035;
+      proceduralRig.torso.position.y = 1.35 + idleBreath + runBounce;
+      proceduralRig.torso.rotation.x = isMoving ? (keys.shift ? -.09 : -.045) : 0;
       proceduralRig.headPivot.rotation.x = isMoving ? -.025 : Math.sin(clock.elapsedTime * .65) * .012;
+      proceduralRig.headPivot.rotation.y = Math.sin(clock.elapsedTime * .42) * .018;
 
       if (started) {
         const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
