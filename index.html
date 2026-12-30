@@ -62,6 +62,7 @@
   <script type="module">
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x9aa99b);
@@ -499,7 +500,7 @@
               if (!instance) continue;
               const fallbackMeshes = [];
               instance.traverse(node => { if (node.isMesh) fallbackMeshes.push(node); });
-              const model = source.clone(true);
+              const model = cloneSkeleton(source);
               model.scale.setScalar(target.scale);
               model.position.copy(target.offset);
               instance.add(model);
