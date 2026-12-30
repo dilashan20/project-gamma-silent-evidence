@@ -794,6 +794,7 @@
     // Clip names are matched loosely so different CC0 GLB rigs can be used.
     const playerAnimationControllers = [];
     const npcAnimationControllers = [];
+    let playerVisualModel = null;
     let currentPlayerMotion = 'idle';
     function setPlayerMotion(motion, force = false) {
       if (!force && currentPlayerMotion === motion) return;
@@ -846,7 +847,9 @@
         }
         let loaded = 0;
         let failed = 0;
-        const queue = entries.slice();
+        let humansLoaded = 0;
+        const humanKeys = new Set(['player','npcMother','npcWijeya','npcMerchant','npcDinuka','npcVillagers','npcFemaleVillagers']);
+        const queue = entries.slice().sort((a,b) => Number(humanKeys.has(b[0])) - Number(humanKeys.has(a[0])));
         const workers = Array.from({ length: Math.min(4, queue.length) }, async () => {
           while (queue.length) {
             const [type, config] = queue.shift();
@@ -875,10 +878,26 @@
               const fallbackMeshes = [];
               instance.traverse(node => { if (node.isMesh) fallbackMeshes.push(node); });
               const model = cloneSkeleton(source);
-              model.scale.setScalar(Number.isFinite(config.scale) ? config.scale : target.scale);
               model.position.copy(target.offset);
               if (Number.isFinite(config.rotationY)) model.rotation.y = config.rotationY;
+              // Normalize human GLBs to a life-sized 1.8 m character and place the feet on the ground.
+              if (humanKeys.has(type)) {
+                model.updateMatrixWorld(true);
+                const rawBounds = new THREE.Box3().setFromObject(model);
+                const rawHeight = Math.max(.001, rawBounds.max.y - rawBounds.min.y);
+                const requestedScale = Number.isFinite(config.scale) ? config.scale : (target.scale || 1);
+                model.scale.setScalar(requestedScale * (1.8 / rawHeight));
+                model.updateMatrixWorld(true);
+                const fittedBounds = new THREE.Box3().setFromObject(model);
+                const fittedCenter = fittedBounds.getCenter(new THREE.Vector3());
+                model.position.x -= fittedCenter.x;
+                model.position.y -= fittedBounds.min.y;
+                model.position.z -= fittedCenter.z;
+              } else {
+                model.scale.setScalar(Number.isFinite(config.scale) ? config.scale : target.scale);
+              }
               instance.add(model);
+              if (type === 'player') playerVisualModel = model;
               if (type === 'player' && gltf.animations?.length) {
                 const mixer = new THREE.AnimationMixer(model);
                 const actions = Object.fromEntries(gltf.animations.map(clip => [clip.name, mixer.clipAction(clip)]));
@@ -894,6 +913,7 @@
               fallbackMeshes.forEach(mesh => { mesh.visible = false; });
             }
             loaded++;
+            if (humanKeys.has(type)) humansLoaded++;
           } catch (error) {
             failed++;
             console.warn(`GLB load failed (${type}):`, error);
@@ -901,7 +921,7 @@
           }
         });
         await Promise.all(workers);
-        glbStatus.textContent = `GLB ASSETS · ${loaded} LOADED${failed ? ` · ${failed} FAILED` : ''}`;
+        glbStatus.textContent = `HUMAN MODELS · ${humansLoaded} LOADED · GLB ASSETS · ${loaded} LOADED${failed ? ` · ${failed} FAILED` : ''}`;
       } catch (error) {
         glbStatus.textContent = 'GLB PIPELINE READY · NO MANIFEST YET';
         console.info('GLB manifest not available; using procedural fallback models.', error);
@@ -1038,6 +1058,10 @@
       const gait = isMoving ? clock.elapsedTime * (keys.shift ? 11 : 7) : 0;
       const swing = isMoving ? Math.sin(gait) * .48 : 0;
       const idleBreath = Math.sin(clock.elapsedTime * 1.7) * .018;
+      if (playerVisualModel) {
+        playerVisualModel.position.y = Math.abs(Math.sin(clock.elapsedTime * (isMoving ? 12 : 1.7))) * (isMoving ? .035 : .008);
+        playerVisualModel.rotation.z = isMoving ? Math.sin(gait) * .025 : 0;
+      }
       const runBounce = isMoving ? Math.abs(Math.sin(gait * 2)) * (keys.shift ? .045 : .022) : 0;
       proceduralRig.leftLeg.rotation.x = swing;
       proceduralRig.rightLeg.rotation.x = -swing;
