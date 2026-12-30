@@ -247,10 +247,9 @@
         add(new THREE.BoxGeometry(9.92, .045, .055), tileMat, 0, y, -dz, 0, -.48);
         add(new THREE.BoxGeometry(9.92, .045, .055), tileMat, 0, y, dz, 0, .48);
       }
-      add(new THREE.CylinderGeometry(.13, .13, 10.05, 8), tileMat, 0, 6.42, 0, 0, 0);
+      add(new THREE.BoxGeometry(10.05, .18, .18), tileMat, 0, 6.42, 0);
       // Front and rear gable infill.
       for (const side of [-1, 1]) {
-        const gable = new THREE.Mesh(new THREE.BufferGeometry(), wallMat);
         const shape = new THREE.Shape();
         shape.moveTo(-4.48 * scale, 4.3 * scale);
         shape.lineTo(4.48 * scale, 4.3 * scale);
