@@ -453,6 +453,30 @@
     glbStatus.style.cssText = 'display:block;margin-top:4px;color:#d6c18a;font-size:9px;letter-spacing:.06em';
     document.getElementById('status').appendChild(glbStatus);
 
+    // Character animation controllers are created per loaded player instance.
+    // Clip names are matched loosely so different CC0 GLB rigs can be used.
+    const playerAnimationControllers = [];
+    let currentPlayerMotion = 'idle';
+    function setPlayerMotion(motion, force = false) {
+      if (!force && currentPlayerMotion === motion) return;
+      currentPlayerMotion = motion;
+      for (const controller of playerAnimationControllers) {
+        const { actions, mixer } = controller;
+        const entries = Object.entries(actions);
+        const find = pattern => entries.find(([name]) => pattern.test(name))?.[1];
+        const next = motion === 'run'
+          ? (find(/run|sprint|jog/i) || find(/walk/i))
+          : motion === 'walk'
+            ? (find(/walk/i) || find(/run|jog/i))
+            : find(/idle|stand|breath/i);
+        if (controller.active === next) continue;
+        if (controller.active) controller.active.fadeOut(.12);
+        controller.active = next || null;
+        if (next) next.reset().fadeIn(.12).play();
+        else mixer.stopAllAction();
+      }
+    }
+
     const glbTargets = {
       player: { object: player, scale: 1, offset: new THREE.Vector3(0, 0, 0) },
       house: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) },
@@ -503,7 +527,14 @@
               const model = cloneSkeleton(source);
               model.scale.setScalar(Number.isFinite(config.scale) ? config.scale : target.scale);
               model.position.copy(target.offset);
+              if (Number.isFinite(config.rotationY)) model.rotation.y = config.rotationY;
               instance.add(model);
+              if (type === 'player' && gltf.animations?.length) {
+                const mixer = new THREE.AnimationMixer(model);
+                const actions = Object.fromEntries(gltf.animations.map(clip => [clip.name, mixer.clipAction(clip)]));
+                playerAnimationControllers.push({ mixer, actions, active: null });
+                setPlayerMotion(currentPlayerMotion, true);
+              }
               // Hide all placeholder meshes only after the real asset loaded.
               fallbackMeshes.forEach(mesh => { mesh.visible = false; });
             }
@@ -582,6 +613,7 @@
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), .04);
+      for (const controller of playerAnimationControllers) controller.mixer.update(dt);
 
       if (started) {
         const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
@@ -594,9 +626,13 @@
         if (keys.a) move.sub(right);
 
         if (move.lengthSq() > 0) {
+          const sprinting = !!keys.shift;
           move.normalize();
-          player.position.addScaledVector(move, dt * (keys.shift ? 11 : 7));
+          player.position.addScaledVector(move, dt * (sprinting ? 11 : 7));
           player.rotation.y = Math.atan2(-move.x, -move.z);
+          setPlayerMotion(sprinting ? 'run' : 'walk');
+        } else {
+          setPlayerMotion('idle');
         }
 
         player.position.x = THREE.MathUtils.clamp(player.position.x, -105, 105);
