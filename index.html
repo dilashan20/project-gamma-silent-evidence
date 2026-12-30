@@ -56,7 +56,7 @@
     <div id="toast"></div>
     <div id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ගමන් කරන්න<br><kbd>Shift</kbd> වේගයෙන් දුවන්න<br><kbd>Mouse</kbd> කැමරාව හරවන්න · <kbd>E</kbd> අන්තර්ක්‍රියා</div>
     <div id="status">ENVIRONMENT BUILD 0.6 · WEBGL<br>මීදුම්ගම — පළමු පරීක්ෂණ ප්‍රදේශය</div>
-    <div id="graphics"><label>GRAPHICS <select id="quality"><option value="low" selected>LOW · HD 4400</option><option value="medium">MEDIUM</option><option value="high">HIGH</option></select></label><span id="perf">Performance mode</span></div>
+    <div id="graphics"><label>GRAPHICS <select id="quality"><option value="low" selected>LOW · HD 4400</option><option value="medium">MEDIUM</option><option value="high">HIGH</option><option value="ultra">ULTRA · CINEMATIC</option></select></label><span id="perf">Performance mode</span></div>
   </div>
   <div id="mobile-controls" aria-label="Touch controls">
     <div id="stick-base"><div id="stick-knob"></div></div>
@@ -162,13 +162,16 @@
     // Scalable renderer profiles: Low is the safe default for Intel HD 4400-class GPUs.
     const qualitySelect = document.getElementById('quality');
     const perfLabel = document.getElementById('perf');
+    let activeGraphicsProfile = 'low';
     function applyQuality(level) {
       const profiles = {
-        low: { scale: .8, maxWidth: 1280, maxHeight: 720, shadows: true, shadowSize: 512, fog: .0088, exposure: 1.04, label: 'Low · 720p · soft shadows · integrated GPU profile' },
-        medium: { scale: 1.0, shadows: true, shadowSize: 1024, fog: .0095, exposure: 1.06, label: 'Medium · balanced PBR profile' },
-        high: { scale: 1.25, shadows: true, shadowSize: 2048, fog: .0095, exposure: 1.08, label: 'High · high-resolution shadows · stronger GPU recommended' }
+        low: { scale: .8, maxWidth: 1280, maxHeight: 720, shadows: true, shadowSize: 512, fog: .0088, exposure: 1.04, anisotropy: 1, label: 'Low · 720p · integrated GPU safe profile' },
+        medium: { scale: 1.0, shadows: true, shadowSize: 1024, fog: .0092, exposure: 1.06, anisotropy: 4, label: 'Medium · enhanced textures and balanced shadows' },
+        high: { scale: 1.25, shadows: true, shadowSize: 2048, fog: .0088, exposure: 1.08, anisotropy: 8, label: 'High · detailed shadows and sharper surface textures' },
+        ultra: { scale: 1.5, shadows: true, shadowSize: 4096, fog: .0082, exposure: 1.1, anisotropy: 16, label: 'Ultra · cinematic quality · powerful GPU recommended' }
       };
       const profile = profiles[level] || profiles.low;
+      activeGraphicsProfile = level in profiles ? level : 'low';
       const resolutionScale = profile.maxWidth
         ? Math.min(profile.maxWidth / innerWidth, profile.maxHeight / innerHeight)
         : profile.scale;
@@ -176,9 +179,21 @@
       renderer.shadowMap.enabled = profile.shadows;
       sun.castShadow = profile.shadows;
       sun.shadow.mapSize.set(profile.shadowSize, profile.shadowSize);
+      sun.shadow.radius = level === 'low' ? 2 : level === 'medium' ? 3 : 4;
+      sun.shadow.camera.updateProjectionMatrix();
       sun.shadow.needsUpdate = true;
       scene.fog.density = profile.fog;
       renderer.toneMappingExposure = profile.exposure;
+      const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+      scene.traverse(object => {
+        const materials = Array.isArray(object.material) ? object.material : object.material ? [object.material] : [];
+        for (const mat of materials) {
+          for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'bumpMap', 'aoMap']) {
+            const texture = mat[key];
+            if (texture) texture.anisotropy = Math.min(profile.anisotropy, maxAnisotropy);
+          }
+        }
+      });
       renderer.setSize(innerWidth, innerHeight);
       perfLabel.textContent = profile.label;
     }
