@@ -69,3 +69,8 @@ This is a temporary, modern-clothing prototype character, not the final visual d
 ## Procedural protagonist fallback
 
 When the player GLB cannot be loaded, the game displays an articulated procedural character instead of the original capsule placeholder. It uses a muted village-casual shirt, dark trousers, simple shoes, dark hair, basic facial features, and a lightweight limb-swing walk cycle. This is a performance-friendly visual placeholder, not a final high-fidelity character sculpt. The external Casual Walker GLB remains an optional asset candidate and has not been confirmed in the live browser runtime.
+
+
+## Kavindu fallback character refinement
+
+The procedural fallback has been refined with a short layered hairstyle, subtle facial features, an open-collar village-casual shirt with placket/buttons and chest pockets, dark trousers, and shoes parented to the leg pivots. Its movement now includes counter-swinging arms and legs, a small forward lean while walking/running, a light run bounce, and subtle idle head motion. This remains a stylized prototype; a bespoke high-detail skinned character and authored animation set are still needed for final quality.
