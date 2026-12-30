@@ -172,6 +172,13 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
   makeNpc("විජේ", targets.wijeya.position, 0x4c5961);
   makeNpc("දිනුක", targets.final.position, 0x66533e);
 
+  // Low-cost ambient villagers: deterministic idle/wander loops, no physics or pathfinding.
+  const ambientActors = [
+    { object: makeNpc("ගම්වැසියා", [-8, 0, 14], 0x59634c), home: [-8, 14], radius: 2.8, speed: .20, phase: 0.4 },
+    { object: makeNpc("ගම්වැසියා", [17, 0, 9], 0x6b5146), home: [17, 9], radius: 2.1, speed: .16, phase: 2.2 },
+    { object: makeNpc("ගම්වැසියා", [-42, 0, -18], 0x485b60), home: [-42, -18], radius: 2.5, speed: .18, phase: 4.1 }
+  ];
+
   function makeMarker(id) {
     if (id === "phone") {
       targets.phone.position = evidence.position.toArray();
@@ -270,6 +277,18 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
 
   function update(time) {
     if (cutsceneOpen) return;
+    // Slow, bounded village wandering keeps the scene alive while remaining cheap on Intel HD 4400.
+    for (const actor of ambientActors) {
+      const angle = time * actor.speed + actor.phase;
+      const x = actor.home[0] + Math.cos(angle) * actor.radius;
+      const z = actor.home[1] + Math.sin(angle * .72) * actor.radius * .62;
+      const dx = -Math.sin(angle) * actor.radius * actor.speed;
+      const dz = Math.cos(angle * .72) * actor.radius * actor.speed * .62 * .72;
+      actor.object.position.set(x, 0, z);
+      if (Math.abs(dx) + Math.abs(dz) > .001) actor.object.rotation.y = Math.atan2(dx, dz);
+      const gait = Math.sin(time * 5 + actor.phase) * .025;
+      actor.object.children[0].position.y = 1.05 + Math.abs(gait);
+    }
     markerObjects.forEach((object, index) => {
       if (object.visible && index === missionIndex && object !== evidence) {
         object.rotation.y += .006;
@@ -281,7 +300,7 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
       const target = new THREE.Vector3(...targets[missions[missionIndex].target].position);
       const near = player.position.distanceTo(target) < 4.2;
       document.getElementById("prompt").style.opacity = near ? "1" : "0";
-      document.getElementById("prompt").innerHTML = near ? '<kbd>E</kbd> අන්තර්ක්‍රියා කරන්න' : "";
+      document.getElementById("prompt").innerHTML = near ? '<kbd>E</kbd> ' + targets[missions[missionIndex].target].label + ' · අන්තර්ක්‍රියා කරන්න' : "";
     }
   }
 
