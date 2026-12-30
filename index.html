@@ -48,7 +48,7 @@
     <div id="prompt"><kbd>E</kbd> සාක්ෂිය පරීක්ෂා කරන්න</div>
     <div id="toast"></div>
     <div id="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ගමන් කරන්න<br><kbd>Shift</kbd> වේගයෙන් දුවන්න<br><kbd>Mouse</kbd> කැමරාව හරවන්න · <kbd>E</kbd> අන්තර්ක්‍රියා</div>
-    <div id="status">ENVIRONMENT BUILD 0.5 · WEBGL<br>මීදුම්ගම — පළමු පරීක්ෂණ ප්‍රදේශය</div>
+    <div id="status">ENVIRONMENT BUILD 0.6 · WEBGL<br>මීදුම්ගම — පළමු පරීක්ෂණ ප්‍රදේශය</div>
     <div id="graphics"><label>GRAPHICS <select id="quality"><option value="low" selected>LOW · HD 4400</option><option value="medium">MEDIUM</option><option value="high">HIGH</option></select></label><span id="perf">Performance mode</span></div>
   </div>
   <div id="start"><div class="panel">
@@ -139,6 +139,29 @@
     roadTexture.repeat.set(2, 24);
     const wallTexture = makeSurfaceTexture('#c8b99a', '#f0e5cb', 1300);
     wallTexture.repeat.set(2, 1);
+
+    // Procedural micro-relief maps give plaster, earth and clay a more convincing PBR response.
+    function makeReliefTexture(seedValue = 23) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      const image = ctx.createImageData(256, 256);
+      let seed = seedValue;
+      for (let i = 0; i < image.data.length; i += 4) {
+        seed = (seed * 16807) % 2147483647;
+        const n = 105 + Math.floor((seed / 2147483647) * 90);
+        image.data[i] = image.data[i + 1] = image.data[i + 2] = n;
+        image.data[i + 3] = 255;
+      }
+      ctx.putImageData(image, 0, 0);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.set(3, 3);
+      return texture;
+    }
+    const plasterRelief = makeReliefTexture(41);
+    const earthRelief = makeReliefTexture(89);
+    const clayRelief = makeReliefTexture(137);
     const material = (color, roughness = .9) => new THREE.MeshStandardMaterial({ color, roughness });
     // Low-cost sculpted terrain: a denser mesh with gentle natural height variation.
     const terrainGeometry = new THREE.PlaneGeometry(260, 260, 72, 72);
@@ -156,7 +179,7 @@
     }
     terrainGeometry.setAttribute('color', new THREE.Float32BufferAttribute(terrainColors, 3));
     terrainGeometry.computeVertexNormals();
-    const ground = new THREE.Mesh(terrainGeometry, new THREE.MeshStandardMaterial({ map: grassTexture, vertexColors: true, roughness: 1 }));
+    const ground = new THREE.Mesh(terrainGeometry, new THREE.MeshStandardMaterial({ map: grassTexture, bumpMap: earthRelief, bumpScale: .12, vertexColors: true, roughness: 1 }));
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
@@ -216,8 +239,8 @@
     // Geometry stays deliberately light so the Low profile remains usable on integrated graphics.
     function createHouse(x, z, scale = 1, roofColor = 0x604638) {
       const group = new THREE.Group();
-      const wallMat = new THREE.MeshStandardMaterial({ map: wallTexture, color: 0xffffff, roughness: .96 });
-      const roofMat = new THREE.MeshStandardMaterial({ color: roofColor, roughness: .88 });
+      const wallMat = new THREE.MeshStandardMaterial({ map: wallTexture, bumpMap: plasterRelief, bumpScale: .075, color: 0xffffff, roughness: .96 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: roofColor, bumpMap: clayRelief, bumpScale: .055, roughness: .88 });
       const tileMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(roofColor).multiplyScalar(.78), roughness: .92 });
       const woodMat = material(0x533b29);
       const darkMat = material(0x273b3b, .55);
@@ -305,6 +328,7 @@
     createHouse(31, 12, .95, 0x66503d);
     createHouse(-42, 20, .8, 0x584638);
 
+    const windObjects = [];
     function createTree(x, z, scale = 1) {
       const tree = new THREE.Group();
       const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.22 * scale, .36 * scale, 4.5 * scale, 7), material(0x59412c));
@@ -321,6 +345,7 @@
       }
       tree.position.set(x, 0, z);
       scene.add(tree);
+      windObjects.push({ object: tree, phase: x * .11 + z * .07, strength: .018 });
     }
 
     for (let i = 0; i < 65; i++) {
@@ -357,6 +382,7 @@
       }
       palm.position.set(x, 0, z);
       scene.add(palm);
+      windObjects.push({ object: palm, phase: x * .09 + z * .13, strength: .032 });
     }
     [[-52,-18,1.1],[48,-48,1.25],[55,20,.95],[-58,38,1.2],[12,-82,1.15],[-8,52,.9]].forEach(p => createPalm(...p));
 
@@ -505,6 +531,11 @@
         evidence.rotation.y += dt * .45;
         ring.rotation.z += dt * .8;
         sun.position.x = Math.sin(clock.elapsedTime * .025) * 35 - 25;
+        const windTime = clock.elapsedTime;
+        for (const foliage of windObjects) {
+          foliage.object.rotation.z = Math.sin(windTime * .72 + foliage.phase) * foliage.strength;
+          foliage.object.rotation.x = Math.cos(windTime * .51 + foliage.phase) * foliage.strength * .55;
+        }
       }
 
       renderer.render(scene, camera);
