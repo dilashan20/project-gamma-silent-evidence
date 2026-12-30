@@ -135,6 +135,53 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
   count.className = "mission-count";
   missionPanel.appendChild(count);
 
+  // Case journal: lightweight DOM overlay, usable on desktop and touch screens.
+  const journalStyle = document.createElement("style");
+  journalStyle.textContent = `
+    #case-journal{position:fixed;z-index:25;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:#050806d9;color:#f5f2e9;font-family:system-ui,"Noto Sans Sinhala",sans-serif}
+    #case-journal.open{display:flex}
+    #case-journal .journal-card{width:min(620px,94vw);max-height:82vh;overflow:auto;background:#101713;border:1px solid #d6c18a88;padding:22px;box-shadow:0 18px 70px #000b}
+    #case-journal h2{margin:0 0 5px;color:#d6c18a;font-size:18px;letter-spacing:.12em}
+    #case-journal .journal-sub{color:#b9b7aa;font-size:11px;margin-bottom:18px}
+    #case-journal .journal-entry{display:flex;gap:12px;padding:11px 0;border-top:1px solid #ffffff18;font-size:13px;line-height:1.6}
+    #case-journal .journal-state{flex:0 0 22px;color:#d6c18a;font-weight:800}
+    #case-journal .journal-entry.done{color:#aeb9a9}
+    #case-journal .journal-entry.current{color:#fff}
+    #case-journal .journal-close{display:block;margin:18px 0 0 auto}
+    #journal-open{position:fixed;z-index:6;right:24px;top:164px;pointer-events:auto;background:#101713e8;color:#f5f2e9;border:1px solid #d6c18a88;padding:8px 11px;border-radius:6px;font-size:11px}
+    @media(max-width:800px){#journal-open{right:12px;top:205px;padding:7px 9px}}
+  `;
+  document.head.appendChild(journalStyle);
+  const journal = document.createElement("div");
+  journal.id = "case-journal";
+  journal.innerHTML = `<section class="journal-card" role="dialog" aria-modal="true" aria-label="Case journal"><h2>CASE FILE · මීදුම්ගම</h2><div class="journal-sub">කවිඳුගේ විමර්ශන සටහන් · CASE PROGRESS</div><div class="journal-list"></div><button class="journal-close" type="button">වසා දමන්න</button></section>`;
+  document.body.appendChild(journal);
+  const journalList = journal.querySelector(".journal-list");
+  const journalButton = document.createElement("button");
+  journalButton.id = "journal-open";
+  journalButton.type = "button";
+  journalButton.textContent = "CASE FILE · J";
+  document.body.appendChild(journalButton);
+  const closeJournal = () => journal.classList.remove("open");
+  const toggleJournal = () => journal.classList.toggle("open");
+  journalButton.addEventListener("click", toggleJournal);
+  journal.querySelector(".journal-close").addEventListener("click", closeJournal);
+  journal.addEventListener("click", event => { if (event.target === journal) closeJournal(); });
+  window.addEventListener("keydown", event => {
+    if (event.key.toLowerCase() === "j" && !event.repeat) toggleJournal();
+    if (event.key === "Escape") closeJournal();
+  });
+  function renderJournal() {
+    journalList.innerHTML = missions.map((mission, index) => {
+      const done = completed || index < missionIndex;
+      const current = !completed && index === missionIndex;
+      const state = done ? "✓" : current ? "●" : "—";
+      const status = done ? "done" : current ? "current" : "";
+      const label = done ? "සම්පූර්ණයි" : current ? "දැනට ක්‍රියාත්මකයි" : "තවම විවෘත නැත";
+      return `<div class="journal-entry ${status}"><span class="journal-state">${state}</span><div><strong>${mission.title}</strong><br>${mission.objective}<br><small>${label}</small></div></div>`;
+    }).join("");
+  }
+
   let missionIndex = Math.max(0, Math.min(missions.length - 1, Number(localStorage.getItem("tlc-mission") || 0)));
   let lineIndex = 0;
   let activeLines = [];
@@ -198,6 +245,7 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
 
   function setObjective() {
     const mission = missions[missionIndex];
+    renderJournal();
     document.querySelector("#mission small").textContent = mission.title;
     objective.textContent = completed ? "ප්‍රධාන කතාව සම්පූර්ණයි. මීදුම්ගම තවදුරටත් ගවේෂණය කරන්න." : mission.objective;
     count.textContent = completed ? "CAMPAIGN COMPLETE" : `MISSION ${missionIndex + 1} / ${missions.length}`;
