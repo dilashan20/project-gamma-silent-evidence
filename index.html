@@ -584,8 +584,8 @@
           const horn=new THREE.Mesh(new THREE.ConeGeometry(.055*size,.35*size,5),material(kind==="deer"?0x9c805c:0xe0d4b8));horn.position.set(side*.16*size,headY+.25*size,-.56*size);horn.rotation.z=side*.3;group.add(horn);
         }
         if(["monkey","langur","squirrel","mongoose","cat","dog"].includes(kind)){
-          const tail=new THREE.Mesh(new THREE.CatmullRomCurve3([new THREE.Vector3(0,bodyY,.42*size),new THREE.Vector3(.12*size,bodyY+.35*size,.75*size),new THREE.Vector3(.2*size,bodyY+.5*size,.95*size)]),fur);
-          const tailMesh=new THREE.Mesh(new THREE.TubeGeometry(tail.geometry,8,.045*size,5,false),fur);group.add(tailMesh);
+          const tailCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,bodyY,.42*size),new THREE.Vector3(.12*size,bodyY+.35*size,.75*size),new THREE.Vector3(.2*size,bodyY+.5*size,.95*size)]);
+          const tailMesh=new THREE.Mesh(new THREE.TubeGeometry(tailCurve,8,.045*size,5,false),fur);group.add(tailMesh);
         }
         if(kind==="rabbit")for(let side of [-1,1])sphere(.07,.3,.06,side*.1,headY+.27,-.55*size);
         if(kind==="tortoise")sphere(.43*size,.27*size,.48*size,0,bodyY+.1*size,0,material(0x465b36));
