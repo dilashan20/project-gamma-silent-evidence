@@ -76,6 +76,7 @@
     document.getElementById('begin').addEventListener('click', () => {
       document.getElementById('start').style.display = 'none';
       document.getElementById('mobile-controls').classList.add('active');
+      window.__lastclueStarted = true;
       window.dispatchEvent(new Event('lastclue:start'));
     });
   </script>
@@ -686,7 +687,7 @@
 
     let yaw = 0;
     let pitch = .28;
-    let started = false;
+    let started = window.__lastclueStarted === true;
     let found = false;
 
     const prompt = document.getElementById('prompt');
