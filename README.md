@@ -1,0 +1,43 @@
+# THE LAST CLUE
+
+**Every Secret Leaves a Clue.**
+
+A Sri Lankan open-world crime mystery and life-simulation game.
+
+## First playable prototype
+
+This repository currently contains the first greybox environment prototype. It demonstrates a small fictional Sri Lankan village, third-person movement, a follow camera, atmospheric fog and lighting, and one evidence interaction.
+
+### Run locally
+
+This project uses JavaScript ES modules. Serve the repository folder over HTTP instead of opening `index.html` directly.
+
+With Python installed:
+
+```bash
+python -m http.server 8000
+```
+
+Then visit `http://localhost:8000`.
+
+### Controls
+
+- **W / A / S / D** — Move
+- **Mouse** — Rotate the camera (click the game to lock the pointer)
+- **E** — Inspect the evidence near the old family house
+- **Esc** — Release the mouse pointer
+
+## Current prototype scope
+
+This is a **greybox / systems prototype**, not the finished photorealistic game. It currently uses placeholder geometry and a placeholder player model. It does not yet include a rigged character, full NPC life simulation, Sinhala voice acting, persistent saves, or the complete open world.
+
+## Planned technical direction
+
+- Three.js + WebGL — rendering
+- Rapier — physics
+- GLB / glTF — optimized environment and character assets
+- Custom character, animation, dialogue, investigation and NPC systems
+- IndexedDB — local save data
+- GitHub Pages — static prototype hosting
+
+The visual quality will need scalable presets and optimized assets so the game can run on a range of hardware.
