@@ -31,3 +31,21 @@ Do not commit copyrighted models unless you have permission to use and redistrib
 - **Coconut Palm Tree** — loaded from Mint's published GLB CDN, scaled to approximately match the existing village palm height. License: CC0 1.0 Universal (public domain dedication; commercial use and redistribution permitted). Source: https://mint.gg/free-3d-models/coconut-palm-tree
 - The manifest supports either a plain URL string or an object with `url`, optional `scale`, `license`, `source`, and `name` fields.
 - The GLB is hosted by the source provider rather than copied into this repository; the game needs an internet connection to fetch this model. If it cannot be fetched, the procedural palm remains visible.
+
+
+## Player animation support
+
+The runtime now creates a Three.js `AnimationMixer` for a loaded player GLB and switches clips from the movement state:
+
+- Idle / stand / breathing clip names are used while stationary.
+- Walk clip names are used for normal movement.
+- Run / sprint / jog clip names are used while sprinting.
+- If a rig has no matching idle clip, the character animation stops while stationary rather than running in place.
+- The existing capsule character remains visible unless the player GLB loads successfully.
+
+Clip names are matched case-insensitively by keyword, so the asset does not need one exact naming convention. The model should be a skinned humanoid with walk and run clips, ideally with an idle clip too. The character model itself is still a pending asset; the animation controller is now ready for it.
+
+## Candidate environment asset
+
+- **Old Village House** — a realistic rustic house with a terracotta roof, weathered plaster/stone walls and shuttered windows. Published as a 3.4 MB GLB with 19,924 triangles and three embedded textures under CC0 1.0. Source: https://mint.gg/free-3d-models/old-village-house
+- This is a generic rural reference, not a confirmed Sri Lankan architectural match. Keep the current custom-built Sri Lankan-style house as the primary village-house design until a suitable model is inspected and integrated.
