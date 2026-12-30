@@ -867,7 +867,7 @@
         const humanEntryCount = entries.filter(([key]) => humanKeys.has(key)).length;
         const queue = entries.slice().sort((a,b) => Number(humanKeys.has(b[0])) - Number(humanKeys.has(a[0])));
         const updateAssetStatus = () => {
-          glbStatus.textContent = `HUMANS · ${humansLoaded}/${humanEntryCount} · ASSETS · ${loaded}/${entries.length} LOADED${failed ? ` · FAILED: ${failedTypes.slice(0, 3).join(', ')}${failedTypes.length > 3 ? ', …' : ''}` : ''}`;
+          glbStatus.textContent = `ANIMATIONS · ${ANIMATION_COUNT} · HUMANS · ${humansLoaded}/${humanEntryCount} · ASSETS · ${loaded}/${entries.length} LOADED${failed ? ` · FAILED: ${failedTypes.slice(0, 3).join(', ')}${failedTypes.length > 3 ? ', …' : ''}` : ''}`;
           glbStatus.title = [
             failedTypes.length ? `Failed: ${failedTypes.join(', ')}` : 'No model-load failures recorded',
             skippedTypes.length ? `Missing scene targets: ${skippedTypes.join(', ')}` : ''
