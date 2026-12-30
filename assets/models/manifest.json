@@ -4,6 +4,12 @@
     "player": "",
     "house": "",
     "tree": "",
-    "palm": ""
+    "palm": {
+      "url": "https://cdn.mint.gg/owned-artifacts/8e3682817ae6257ad8068014018cf68763474c16a1012e605f82f0763c232825",
+      "scale": 3.5,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/coconut-palm-tree",
+      "name": "Coconut Palm Tree"
+    }
   }
 }
