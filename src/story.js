@@ -224,11 +224,35 @@ export function createStorySystem({ THREE, scene, player, evidence, toast }) {
   makeNpc("දිනුක", targets.final.position, 0x66533e, "npcDinuka");
 
   // Low-cost ambient villagers: deterministic idle/wander loops, no physics or pathfinding.
-  const ambientActors = [
-    { object: makeNpc("ගම්වැසියා", [-8, 0, 14], 0x59634c), home: [-8, 14], radius: 2.8, speed: .20, phase: 0.4 },
-    { object: makeNpc("ගම්වැසියා", [17, 0, 9], 0x6b5146), home: [17, 9], radius: 2.1, speed: .16, phase: 2.2 },
-    { object: makeNpc("ගම්වැසියා", [-42, 0, -18], 0x485b60), home: [-42, -18], radius: 2.5, speed: .18, phase: 4.1 }
+  // Sixteen ambient villagers + four named story characters = twenty NPC characters.
+  // Positions are spread around the village; low-speed bounded wandering avoids costly pathfinding.
+  const villagerSpawns = [
+    { p: [-8, 0, 14], c: 0x59634c, r: 2.8, s: .20, ph: .4 },
+    { p: [17, 0, 9], c: 0x6b5146, r: 2.1, s: .16, ph: 2.2 },
+    { p: [-42, 0, -18], c: 0x485b60, r: 2.5, s: .18, ph: 4.1 },
+    { p: [8, 0, -18], c: 0x756044, r: 2.2, s: .14, ph: 1.1 },
+    { p: [34, 0, -18], c: 0x4d6258, r: 2.6, s: .17, ph: 3.2 },
+    { p: [-18, 0, -32], c: 0x66534a, r: 2.0, s: .13, ph: 5.1 },
+    { p: [-52, 0, -38], c: 0x58644d, r: 2.4, s: .15, ph: 2.7 },
+    { p: [5, 0, 26], c: 0x6b5842, r: 2.2, s: .16, ph: .9 },
+    { p: [42, 0, 22], c: 0x4e5964, r: 2.5, s: .14, ph: 4.7 },
+    { p: [-32, 0, 16], c: 0x73564d, r: 2.0, s: .18, ph: 1.8 },
+    { p: [54, 0, -8], c: 0x5c6348, r: 2.3, s: .15, ph: 3.8 },
+    { p: [-60, 0, -12], c: 0x665d50, r: 2.1, s: .13, ph: 5.7 },
+    { p: [18, 0, -58], c: 0x4c625b, r: 2.4, s: .16, ph: 2.5 },
+    { p: [-36, 0, -72], c: 0x705b45, r: 2.0, s: .14, ph: .2 },
+    { p: [70, 0, -34], c: 0x58604e, r: 2.3, s: .17, ph: 4.4 },
+    { p: [72, 0, 12], c: 0x66534b, r: 2.2, s: .15, ph: 3.5 }
   ];
+  const ambientActors = villagerSpawns.map((spawn, index) => ({
+    object: makeNpc(index % 4 === 0 ? "ගම්වැසියා" : "ගම්වැසියා", spawn.p, spawn.c),
+    home: [spawn.p[0], spawn.p[2]],
+    radius: spawn.r,
+    speed: spawn.s,
+    phase: spawn.ph,
+    baseScale: .94 + (index % 5) * .03
+  }));
+  ambientActors.forEach(actor => actor.object.scale.setScalar(actor.baseScale));
   npcModelTargets.npcVillagers = ambientActors.map(actor => actor.object);
 
   function makeMarker(id) {
