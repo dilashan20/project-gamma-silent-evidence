@@ -71,6 +71,14 @@
     <p>මීදුම්ගමට කවිඳු නැවත පැමිණ ඇත. ඔහුගේ පියාගේ පැරණි නිවස අසල සැඟවුණු දෙයක් තිබේ.<br>මීදුම්ගම පරිසරය සංවර්ධනය වෙමින් පවතී.</p>
     <button id="begin">ගමට ඇතුළු වන්න</button>
   </div></div>
+  <script>
+    // Keep the Start button responsive even if the 3D module fails during initialization.
+    document.getElementById('begin').addEventListener('click', () => {
+      document.getElementById('start').style.display = 'none';
+      document.getElementById('mobile-controls').classList.add('active');
+      window.dispatchEvent(new Event('lastclue:start'));
+    });
+  </script>
   <script type="module">
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -754,11 +762,10 @@
       setTimeout(() => toast.classList.remove('show'), 4200);
     }
 
-    document.getElementById('begin').onclick = () => {
+    window.addEventListener('lastclue:start', () => {
       started = true;
       mobileControls.classList.add('active');
-      document.getElementById('start').style.display = 'none';
-    };
+    });
 
     const clock = new THREE.Clock();
 
