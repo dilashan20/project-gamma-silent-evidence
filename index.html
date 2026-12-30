@@ -647,6 +647,7 @@
     // Character animation controllers are created per loaded player instance.
     // Clip names are matched loosely so different CC0 GLB rigs can be used.
     const playerAnimationControllers = [];
+    const npcAnimationControllers = [];
     let currentPlayerMotion = 'idle';
     function setPlayerMotion(motion, force = false) {
       if (!force && currentPlayerMotion === motion) return;
@@ -720,6 +721,11 @@
                 const actions = Object.fromEntries(gltf.animations.map(clip => [clip.name, mixer.clipAction(clip)]));
                 playerAnimationControllers.push({ mixer, actions, active: null });
                 setPlayerMotion(currentPlayerMotion, true);
+              } else if (gltf.animations?.length) {
+                const mixer = new THREE.AnimationMixer(model);
+                const idleClip = gltf.animations.find(clip => /idle|stand|breath/i.test(clip.name)) || gltf.animations[0];
+                mixer.clipAction(idleClip).play();
+                npcAnimationControllers.push(mixer);
               }
               // Hide all placeholder meshes only after the real asset loaded.
               fallbackMeshes.forEach(mesh => { mesh.visible = false; });
@@ -769,6 +775,10 @@
     const prompt = document.getElementById('prompt');
     const toast = document.getElementById('toast');
     const story = createStorySystem({ THREE, scene, player, evidence, toast });
+    // Realistic story cast slots; GLB assets replace the inexpensive capsule placeholders after loading.
+    for (const [type, object] of Object.entries(story.npcModelTargets)) {
+      glbTargets[type] = { object: Array.isArray(object) ? null : object, objects: Array.isArray(object) ? object : [], scale: 1, offset: new THREE.Vector3(0, 0, 0) };
+    }
 
     renderer.domElement.addEventListener('click', () => {
       if (started && !matchMedia('(pointer:coarse)').matches) renderer.domElement.requestPointerLock?.();
@@ -849,6 +859,7 @@
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), .04);
       for (const controller of playerAnimationControllers) controller.mixer.update(dt);
+      for (const mixer of npcAnimationControllers) mixer.update(dt);
 
       // Lightweight procedural walk cycle remains active whenever the GLB fallback is visible.
       const isMoving = !!(keys.w || keys.a || keys.s || keys.d);
