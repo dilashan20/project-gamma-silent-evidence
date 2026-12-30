@@ -497,14 +497,14 @@
             const instances = target.objects?.length ? target.objects : [target.object];
             for (const instance of instances) {
               if (!instance) continue;
+              const fallbackMeshes = [];
+              instance.traverse(node => { if (node.isMesh) fallbackMeshes.push(node); });
               const model = source.clone(true);
               model.scale.setScalar(target.scale);
               model.position.copy(target.offset);
               instance.add(model);
-              // Hide the lightweight placeholder only after the real asset loaded.
-              for (const child of [...instance.children]) {
-                if (child !== model && child.isMesh) child.visible = false;
-              }
+              // Hide all placeholder meshes only after the real asset loaded.
+              fallbackMeshes.forEach(mesh => { mesh.visible = false; });
             }
             loaded++;
           } catch (error) {
