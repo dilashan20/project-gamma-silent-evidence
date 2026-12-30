@@ -442,6 +442,16 @@
       "source": "https://mint.gg/free-3d-models/frog",
       "name": "Frog",
       "notes": "Realistic textured GLB; external download, retained procedural fallback if unavailable."
+    },
+    "npcFemaleVillagers": {
+      "url": "https://mint.gg/api/moving-packs/free/realistic-female-character",
+      "scale": 1,
+      "rotationY": 3.141592653589793,
+      "license": "CC0-1.0",
+      "source": "https://mint.gg/free-3d-models/realistic-female-character",
+      "name": "Realistic Female Character — animated GLB — female villagers",
+      "triangles": 19404,
+      "notes": "Shared CC0 animated female GLB cloned across the female half of the ambient village crowd."
     }
   }
 }
