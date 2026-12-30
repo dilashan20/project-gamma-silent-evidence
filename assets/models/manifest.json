@@ -2,16 +2,19 @@
   "version": 1,
   "models": {
     "player": {
-      "url": "https://cdn.mint.gg/owned-artifacts/e5d931013918f667935f47632a82d23c660a5910ba1f80b5f7bccac9626d7cae",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Xbot.glb",
       "scale": 1,
       "rotationY": 3.141592653589793,
-      "license": "CC0-1.0",
-      "source": "https://mint.gg/free-3d-models/realistic-male-character",
-      "name": "Realistic Male Character — realistic textured GLB",
-      "triangles": 19464,
-      "fileSize": "1.5 MB base model; animated download size not verified",
-      "animations": [],
-      "notes": "Uses the direct CC0 textured GLB download rather than the moving-pack API endpoint. Static mesh; no skeleton or animation clips. Shared and cloned for efficient crowd rendering."
+      "license": "MIT",
+      "source": "https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf",
+      "name": "Xbot — rigged humanoid GLB",
+      "triangles": null,
+      "animations": [
+        "idle",
+        "walk",
+        "run"
+      ],
+      "notes": "Rigged Mixamo humanoid with a skinned mesh and embedded Idle, Walk and Run clips. Used for the playable protagonist so the AnimationMixer drives real skeletal motion. Neutral casual outfit; replaces the previous static male GLB for the player."
     },
     "house": {
       "url": "https://mint.gg/free-3d-models/download/village-house.glb",
