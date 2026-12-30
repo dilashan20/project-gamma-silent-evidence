@@ -8,21 +8,22 @@ const [html, story, manifestText] = await Promise.all([
   readFile("assets/models/manifest.json", "utf8")
 ]);
 const manifest = JSON.parse(manifestText);
-const moduleScripts = [...html.matchAll(/<script\\s+type=["']module["'][^>]*>([\\s\\S]*?)<\\/script>/gi)];
+const moduleScripts = [...html.matchAll(/<script\s+type=["']module["'][^>]*>([\s\S]*?)<\/script>/gi)];
 assert.equal(moduleScripts.length, 1, "Expected one inline game module script");
+
 function syntaxCheck(label, source) {
   const result = spawnSync(process.execPath, ["--check", "--input-type=module"], { input: source, encoding: "utf8" });
-  assert.equal(result.status, 0, `${label} syntax check failed:\\n${result.stderr}`);
+  assert.equal(result.status, 0, `${label} syntax check failed:\n${result.stderr}`);
 }
 syntaxCheck("index.html module", moduleScripts[0][1]);
 syntaxCheck("story.js", story);
 
-const missionCount = [...story.matchAll(/title:\\s*["']0[1-8]\\s*·/g)].length;
+const missionCount = [...story.matchAll(/title:\s*["']0[1-8]\s*·/g)].length;
 assert.equal(missionCount, 8, "The main campaign must contain eight missions");
 
-const spawnBlock = story.match(/const villagerSpawns\\s*=\\s*\\[([\\s\\S]*?)\\n\\s*\\];/);
+const spawnBlock = story.match(/const villagerSpawns\s*=\s*\[([\s\S]*?)\n\s*\];/);
 assert.ok(spawnBlock, "Village NPC spawn list was not found");
-const villagerCount = [...spawnBlock[1].matchAll(/\\{\\s*p:\\s*\\[/g)].length;
+const villagerCount = [...spawnBlock[1].matchAll(/\{\s*p:\s*\[/g)].length;
 assert.equal(villagerCount, 20, "Expected 20 ambient village NPCs");
 
 const required = [
