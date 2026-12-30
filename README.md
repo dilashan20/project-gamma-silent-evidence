@@ -32,6 +32,10 @@ Then visit `http://localhost:8000`.
 
 This is a **greybox / systems prototype**, not the finished photorealistic game. It currently uses placeholder geometry and a placeholder player model. It does not yet include a rigged character, full NPC life simulation, Sinhala voice acting, persistent saves, or the complete open world.
 
+## Graphics direction
+
+The visual target is high-end photorealistic cinematic presentation on capable hardware, with scalable Low / Medium / High / Ultra settings. See [GRAPHICS_DIRECTION.md](GRAPHICS_DIRECTION.md) for the art direction, rendering roadmap and performance principles. The current prototype remains a greybox and does not yet contain photorealistic assets.
+
 ## Planned technical direction
 
 - Three.js + WebGL — rendering
