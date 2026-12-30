@@ -126,12 +126,15 @@
     const perfLabel = document.getElementById('perf');
     function applyQuality(level) {
       const profiles = {
-        low: { scale: .8, shadows: false, shadowSize: 512, fog: .0105, exposure: 1.0, label: 'Low · integrated GPU profile' },
+        low: { scale: .8, maxWidth: 1280, maxHeight: 720, shadows: false, shadowSize: 512, fog: .0105, exposure: 1.0, label: 'Low · 720p · integrated GPU profile' },
         medium: { scale: 1.0, shadows: true, shadowSize: 768, fog: .012, exposure: 1.04, label: 'Medium · balanced profile' },
         high: { scale: 1.25, shadows: true, shadowSize: 1536, fog: .012, exposure: 1.06, label: 'High · stronger GPU recommended' }
       };
       const profile = profiles[level] || profiles.low;
-      renderer.setPixelRatio(Math.min(devicePixelRatio, profile.scale));
+      const resolutionScale = profile.maxWidth
+        ? Math.min(profile.maxWidth / innerWidth, profile.maxHeight / innerHeight)
+        : profile.scale;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, profile.scale, resolutionScale));
       renderer.shadowMap.enabled = profile.shadows;
       sun.castShadow = profile.shadows;
       sun.shadow.mapSize.set(profile.shadowSize, profile.shadowSize);
@@ -856,8 +859,17 @@
     addEventListener('resize', () => {
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();
+      const profiles = {
+        low: { scale: .8, maxWidth: 1280, maxHeight: 720 },
+        medium: { scale: 1 },
+        high: { scale: 1.25 }
+      };
+      const profile = profiles[qualitySelect.value] || profiles.low;
+      const resolutionScale = profile.maxWidth
+        ? Math.min(profile.maxWidth / innerWidth, profile.maxHeight / innerHeight)
+        : profile.scale;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, profile.scale, resolutionScale));
       renderer.setSize(innerWidth, innerHeight);
-      renderer.setPixelRatio(Math.min(devicePixelRatio, qualitySelect.value === 'high' ? 1.25 : qualitySelect.value === 'medium' ? 1 : .8));
     });
   </script>
 </body>
