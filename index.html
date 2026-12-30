@@ -973,6 +973,7 @@
                 model.visible = true;
                 instance.add(model);
                 if (humanKeys.has(type)) {
+                  model.userData.isImportedHumanModel = true;
                   // GLB roots may have arbitrary pivot offsets. Align the lowest
                   // point of the final world-space model to the actor's ground anchor.
                   instance.updateMatrixWorld(true);
@@ -990,8 +991,11 @@
                   setPlayerMotion(currentPlayerMotion, true);
                 } else if (gltf.animations?.length) {
                   const mixer = new THREE.AnimationMixer(model);
-                  const idleClip = gltf.animations.find(clip => /idle|stand|breath/i.test(clip.name)) || gltf.animations[0];
-                  mixer.clipAction(idleClip).play();
+                  const preferredClip = instance.userData.isAmbientVillager
+                    ? gltf.animations.find(clip => /walk|walking|run|locomotion/i.test(clip.name))
+                    : gltf.animations.find(clip => /idle|stand|breath/i.test(clip.name));
+                  const clip = preferredClip || gltf.animations[0];
+                  mixer.clipAction(clip).play();
                   npcAnimationControllers.push(mixer);
                 }
                 // Remove the shape-based fallback only after the textured GLB is attached.
