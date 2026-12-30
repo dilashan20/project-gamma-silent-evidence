@@ -135,17 +135,23 @@
     const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
     renderer.setSize(innerWidth, innerHeight);
-    renderer.shadowMap.enabled = false;
+    renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xdce8e2, 0x46513b, 2));
+    scene.add(new THREE.HemisphereLight(0xdce8e2, 0x46513b, 1.35));
+    const ambientFill = new THREE.DirectionalLight(0xb8c9d5, 0.38);
+    ambientFill.position.set(42, 24, -35);
+    scene.add(ambientFill);
     const sun = new THREE.DirectionalLight(0xffe3b4, 2.5);
     sun.position.set(-35, 55, 25);
-    sun.castShadow = false;
+    sun.castShadow = true;
+    sun.shadow.bias = -0.00018;
+    sun.shadow.normalBias = 0.035;
+    sun.shadow.radius = 2;
     sun.shadow.mapSize.set(512, 512);
     sun.shadow.camera.left = -70;
     sun.shadow.camera.right = 70;
@@ -158,9 +164,9 @@
     const perfLabel = document.getElementById('perf');
     function applyQuality(level) {
       const profiles = {
-        low: { scale: .8, maxWidth: 1280, maxHeight: 720, shadows: false, shadowSize: 512, fog: .0105, exposure: 1.0, label: 'Low · 720p · integrated GPU profile' },
-        medium: { scale: 1.0, shadows: true, shadowSize: 768, fog: .012, exposure: 1.04, label: 'Medium · balanced profile' },
-        high: { scale: 1.25, shadows: true, shadowSize: 1536, fog: .012, exposure: 1.06, label: 'High · stronger GPU recommended' }
+        low: { scale: .8, maxWidth: 1280, maxHeight: 720, shadows: true, shadowSize: 512, fog: .0088, exposure: 1.04, label: 'Low · 720p · soft shadows · integrated GPU profile' },
+        medium: { scale: 1.0, shadows: true, shadowSize: 1024, fog: .0095, exposure: 1.06, label: 'Medium · balanced PBR profile' },
+        high: { scale: 1.25, shadows: true, shadowSize: 2048, fog: .0095, exposure: 1.08, label: 'High · high-resolution shadows · stronger GPU recommended' }
       };
       const profile = profiles[level] || profiles.low;
       const resolutionScale = profile.maxWidth
@@ -256,11 +262,11 @@
     const grassBladeGeometry = new THREE.ConeGeometry(.045, .42, 3);
     grassBladeGeometry.translate(0, .21, 0);
     const grassBladeMaterial = new THREE.MeshStandardMaterial({ color: 0x82965a, roughness: 1 });
-    const grassInstances = new THREE.InstancedMesh(grassBladeGeometry, grassBladeMaterial, 520);
+    const grassInstances = new THREE.InstancedMesh(grassBladeGeometry, grassBladeMaterial, 1100);
     const grassDummy = new THREE.Object3D();
     const grassColor = new THREE.Color();
     let grassCount = 0;
-    for (let i = 0; i < 520; i++) {
+    for (let i = 0; i < 1100; i++) {
       const x = (Math.random() - .5) * 210;
       const z = (Math.random() - .5) * 210;
       // Keep the main road, house fronts and central walking route readable.
@@ -335,7 +341,6 @@
     // GLB targets must exist before procedural houses, trees and palms register themselves.
     const glbTargets = {
       house: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) },
-      tree: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) },
       palm: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) },
       tree: { objects: [], scale: 1, offset: new THREE.Vector3(0, 0, 0) },
       realCar: { objects: [], scale: 1.7, offset: new THREE.Vector3(0, 0, 0) },
