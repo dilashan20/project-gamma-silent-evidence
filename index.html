@@ -981,14 +981,17 @@
                   model.updateMatrixWorld(true);
                   const worldBounds = new THREE.Box3().setFromObject(model);
                   const groundAnchor = instance.getWorldPosition(new THREE.Vector3());
-                  model.position.y += groundAnchor.y - worldBounds.min.y;
+                  model.position.y += groundAnchor.y - worldBounds.min.y + 0.12;
+                  // Keep a stable floor-aligned root: some imported animation clips
+                  // contain root-height keys that can pull the whole mesh below ground.
+                  model.userData.groundAlignedY = model.position.y;
                   instance.updateMatrixWorld(true);
                 }
                 if (type === 'player') playerVisualModel = model;
                 if (type === 'player' && gltf.animations?.length) {
                   const mixer = new THREE.AnimationMixer(model);
                   const actions = Object.fromEntries(gltf.animations.map(clip => [clip.name, mixer.clipAction(clip)]));
-                  playerAnimationControllers.push({ mixer, actions, active: null });
+                  playerAnimationControllers.push({ mixer, actions, model, active: null });
                   setPlayerMotion(currentPlayerMotion, true);
                 } else if (gltf.animations?.length) {
                   const mixer = new THREE.AnimationMixer(model);
@@ -997,7 +1000,7 @@
                     : gltf.animations.find(clip => /idle|stand|breath/i.test(clip.name));
                   const clip = preferredClip || gltf.animations[0];
                   mixer.clipAction(clip).play();
-                  npcAnimationControllers.push(mixer);
+                  npcAnimationControllers.push({ mixer, model });
                 }
                 // Remove the shape-based fallback only after the textured GLB is attached.
                 fallbackMeshes.forEach(mesh => { mesh.visible = false; });
@@ -1135,8 +1138,18 @@
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), .04);
-      for (const controller of playerAnimationControllers) controller.mixer.update(dt);
-      for (const mixer of npcAnimationControllers) mixer.update(dt);
+      for (const controller of playerAnimationControllers) {
+        controller.mixer.update(dt);
+        if (controller.model?.userData.groundAlignedY !== undefined) {
+          controller.model.position.y = controller.model.userData.groundAlignedY;
+        }
+      }
+      for (const controller of npcAnimationControllers) {
+        controller.mixer.update(dt);
+        if (controller.model?.userData.groundAlignedY !== undefined) {
+          controller.model.position.y = controller.model.userData.groundAlignedY;
+        }
+      }
       for (const actor of animalActors) {
         const t = clock.elapsedTime * actor.speed + actor.phase;
         actor.object.position.x = actor.homeX + Math.sin(t) * actor.radius;
