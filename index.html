@@ -799,7 +799,7 @@
     const glbStatus = document.createElement('span');
     glbStatus.id = 'asset-status';
     glbStatus.textContent = 'GLB ASSETS · FALLBACK MODELS';
-    glbStatus.style.cssText = 'display:block;margin-top:4px;color:#d6c18a;font-size:9px;letter-spacing:.06em';
+    glbStatus.style.cssText = 'display:block;margin-top:4px;max-width:230px;white-space:normal;line-height:1.35;color:#d6c18a;font-size:9px;letter-spacing:.04em';
     document.getElementById('graphics').appendChild(glbStatus);
 
     // Character animation controllers are created per loaded player instance.
@@ -866,7 +866,7 @@
         const humanEntryCount = entries.filter(([key]) => humanKeys.has(key)).length;
         const queue = entries.slice().sort((a,b) => Number(humanKeys.has(b[0])) - Number(humanKeys.has(a[0])));
         const updateAssetStatus = () => {
-          glbStatus.textContent = `HUMANS · ${humansLoaded}/${humanEntryCount} · ASSETS · ${loaded}/${entries.length} LOADED${failed ? ` · ${failed} FAILED` : ''}`;
+          glbStatus.textContent = `HUMANS · ${humansLoaded}/${humanEntryCount} · ASSETS · ${loaded}/${entries.length} LOADED${failed ? ` · FAILED: ${failedTypes.slice(0, 3).join(', ')}${failedTypes.length > 3 ? ', …' : ''}` : ''}`;
           glbStatus.title = [
             failedTypes.length ? `Failed: ${failedTypes.join(', ')}` : 'No model-load failures recorded',
             skippedTypes.length ? `Missing scene targets: ${skippedTypes.join(', ')}` : ''
