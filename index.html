@@ -780,8 +780,20 @@
     // real optimized models are placed in /assets/models and listed in manifest.json.
     const gltfLoader = new GLTFLoader();
     const gltfAssetCache = new Map();
-    const loadGltfAsset = url => {
-      if (!gltfAssetCache.has(url)) gltfAssetCache.set(url, gltfLoader.loadAsync(url));
+    // A failed first request must not poison every clone that shares the same model URL.
+    // Retry once after a short pause, then let the manifest report the exact failed asset.
+    const loadGltfAsset = async (url, attempt = 0) => {
+      if (!gltfAssetCache.has(url)) {
+        const request = gltfLoader.loadAsync(url).catch(async error => {
+          gltfAssetCache.delete(url);
+          if (attempt < 1) {
+            await new Promise(resolve => setTimeout(resolve, 650));
+            return loadGltfAsset(url, attempt + 1);
+          }
+          throw error;
+        });
+        gltfAssetCache.set(url, request);
+      }
       return gltfAssetCache.get(url);
     };
     const glbStatus = document.createElement('span');
@@ -848,80 +860,102 @@
         let loaded = 0;
         let failed = 0;
         let humansLoaded = 0;
+        const failedTypes = [];
+        const skippedTypes = [];
         const humanKeys = new Set(['player','npcMother','npcWijeya','npcMerchant','npcDinuka','npcVillagers','npcFemaleVillagers']);
+        const humanEntryCount = entries.filter(([key]) => humanKeys.has(key)).length;
         const queue = entries.slice().sort((a,b) => Number(humanKeys.has(b[0])) - Number(humanKeys.has(a[0])));
-        const workers = Array.from({ length: Math.min(4, queue.length) }, async () => {
+        const updateAssetStatus = () => {
+          glbStatus.textContent = `HUMANS · ${humansLoaded}/${humanEntryCount} · ASSETS · ${loaded}/${entries.length} LOADED${failed ? ` · ${failed} FAILED` : ''}`;
+          glbStatus.title = [
+            failedTypes.length ? `Failed: ${failedTypes.join(', ')}` : 'No model-load failures recorded',
+            skippedTypes.length ? `Missing scene targets: ${skippedTypes.join(', ')}` : ''
+          ].filter(Boolean).join(' | ');
+          glbStatus.style.color = failed ? '#ffb18a' : '#d6c18a';
+        };
+        updateAssetStatus();
+        // Keep mobile memory/network pressure lower while still prioritising the playable cast.
+        const workerCount = matchMedia('(pointer:coarse)').matches ? 2 : 4;
+        const workers = Array.from({ length: Math.min(workerCount, queue.length) }, async () => {
           while (queue.length) {
             const [type, config] = queue.shift();
-          const target = glbTargets[type];
-          if (!target) continue;
-          try {
-            const gltf = await loadGltfAsset(new URL(config.url, document.baseURI).href);
-            const source = gltf.scene;
-            source.traverse(node => {
-              if (node.isMesh) {
-                // NPC crowds keep their own shadows disabled on low-end GPUs; the player remains shadow-casting.
-                node.castShadow = type === 'player';
-                node.receiveShadow = type === 'player';
-                if (node.material) {
-                  const mats = Array.isArray(node.material) ? node.material : [node.material];
-                  for (const mat of mats) {
-                    if ('envMapIntensity' in mat) mat.envMapIntensity = 0.8;
-                    if ('roughness' in mat && mat.roughness < 0.12) mat.roughness = 0.12;
+            const target = glbTargets[type];
+            if (!target) {
+              skippedTypes.push(type);
+              updateAssetStatus();
+              continue;
+            }
+            try {
+              const gltf = await loadGltfAsset(new URL(config.url, document.baseURI).href);
+              const source = gltf.scene;
+              source.traverse(node => {
+                if (node.isMesh) {
+                  // Keep crowd shadows cheap; preserve shadows on the playable character.
+                  node.castShadow = type === 'player';
+                  node.receiveShadow = type === 'player';
+                  node.frustumCulled = true;
+                  if (node.material) {
+                    const mats = Array.isArray(node.material) ? node.material : [node.material];
+                    for (const mat of mats) {
+                      if ('envMapIntensity' in mat) mat.envMapIntensity = 0.8;
+                      if ('roughness' in mat && mat.roughness < 0.12) mat.roughness = 0.12;
+                    }
                   }
                 }
+              });
+              const instances = target.objects?.length ? target.objects : [target.object];
+              for (const instance of instances) {
+                if (!instance) continue;
+                const fallbackMeshes = [];
+                instance.traverse(node => { if (node.isMesh) fallbackMeshes.push(node); });
+                const model = cloneSkeleton(source);
+                model.position.copy(target.offset);
+                if (Number.isFinite(config.rotationY)) model.rotation.y = config.rotationY;
+                // Preserve proportions and fit human models to a life-sized 1.8 m height.
+                if (humanKeys.has(type)) {
+                  model.updateMatrixWorld(true);
+                  const rawBounds = new THREE.Box3().setFromObject(model);
+                  const rawHeight = Math.max(.001, rawBounds.max.y - rawBounds.min.y);
+                  const requestedScale = Number.isFinite(config.scale) ? config.scale : (target.scale || 1);
+                  model.scale.setScalar(requestedScale * (1.8 / rawHeight));
+                  model.updateMatrixWorld(true);
+                  const fittedBounds = new THREE.Box3().setFromObject(model);
+                  const fittedCenter = fittedBounds.getCenter(new THREE.Vector3());
+                  model.position.x -= fittedCenter.x;
+                  model.position.y -= fittedBounds.min.y;
+                  model.position.z -= fittedCenter.z;
+                } else {
+                  model.scale.setScalar(Number.isFinite(config.scale) ? config.scale : target.scale);
+                }
+                model.visible = true;
+                instance.add(model);
+                if (type === 'player') playerVisualModel = model;
+                if (type === 'player' && gltf.animations?.length) {
+                  const mixer = new THREE.AnimationMixer(model);
+                  const actions = Object.fromEntries(gltf.animations.map(clip => [clip.name, mixer.clipAction(clip)]));
+                  playerAnimationControllers.push({ mixer, actions, active: null });
+                  setPlayerMotion(currentPlayerMotion, true);
+                } else if (gltf.animations?.length) {
+                  const mixer = new THREE.AnimationMixer(model);
+                  const idleClip = gltf.animations.find(clip => /idle|stand|breath/i.test(clip.name)) || gltf.animations[0];
+                  mixer.clipAction(idleClip).play();
+                  npcAnimationControllers.push(mixer);
+                }
+                // Remove the shape-based fallback only after the textured GLB is attached.
+                fallbackMeshes.forEach(mesh => { mesh.visible = false; });
               }
-            });
-            const instances = target.objects?.length ? target.objects : [target.object];
-            for (const instance of instances) {
-              if (!instance) continue;
-              const fallbackMeshes = [];
-              instance.traverse(node => { if (node.isMesh) fallbackMeshes.push(node); });
-              const model = cloneSkeleton(source);
-              model.position.copy(target.offset);
-              if (Number.isFinite(config.rotationY)) model.rotation.y = config.rotationY;
-              // Normalize human GLBs to a life-sized 1.8 m character and place the feet on the ground.
-              if (humanKeys.has(type)) {
-                model.updateMatrixWorld(true);
-                const rawBounds = new THREE.Box3().setFromObject(model);
-                const rawHeight = Math.max(.001, rawBounds.max.y - rawBounds.min.y);
-                const requestedScale = Number.isFinite(config.scale) ? config.scale : (target.scale || 1);
-                model.scale.setScalar(requestedScale * (1.8 / rawHeight));
-                model.updateMatrixWorld(true);
-                const fittedBounds = new THREE.Box3().setFromObject(model);
-                const fittedCenter = fittedBounds.getCenter(new THREE.Vector3());
-                model.position.x -= fittedCenter.x;
-                model.position.y -= fittedBounds.min.y;
-                model.position.z -= fittedCenter.z;
-              } else {
-                model.scale.setScalar(Number.isFinite(config.scale) ? config.scale : target.scale);
-              }
-              instance.add(model);
-              if (type === 'player') playerVisualModel = model;
-              if (type === 'player' && gltf.animations?.length) {
-                const mixer = new THREE.AnimationMixer(model);
-                const actions = Object.fromEntries(gltf.animations.map(clip => [clip.name, mixer.clipAction(clip)]));
-                playerAnimationControllers.push({ mixer, actions, active: null });
-                setPlayerMotion(currentPlayerMotion, true);
-              } else if (gltf.animations?.length) {
-                const mixer = new THREE.AnimationMixer(model);
-                const idleClip = gltf.animations.find(clip => /idle|stand|breath/i.test(clip.name)) || gltf.animations[0];
-                mixer.clipAction(idleClip).play();
-                npcAnimationControllers.push(mixer);
-              }
-              // Hide all placeholder meshes only after the real asset loaded.
-              fallbackMeshes.forEach(mesh => { mesh.visible = false; });
+              loaded++;
+              if (humanKeys.has(type)) humansLoaded++;
+            } catch (error) {
+              failed++;
+              failedTypes.push(type);
+              console.warn(`GLB load failed (${type}):`, error);
             }
-            loaded++;
-            if (humanKeys.has(type)) humansLoaded++;
-          } catch (error) {
-            failed++;
-            console.warn(`GLB load failed (${type}):`, error);
-          }
+            updateAssetStatus();
           }
         });
         await Promise.all(workers);
-        glbStatus.textContent = `HUMAN MODELS · ${humansLoaded} LOADED · GLB ASSETS · ${loaded} LOADED${failed ? ` · ${failed} FAILED` : ''}`;
+        updateAssetStatus();
       } catch (error) {
         glbStatus.textContent = 'GLB PIPELINE READY · NO MANIFEST YET';
         console.info('GLB manifest not available; using procedural fallback models.', error);
