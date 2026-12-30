@@ -911,29 +911,43 @@
                 const model = cloneSkeleton(source);
                 model.position.copy(target.offset);
                 if (Number.isFinite(config.rotationY)) model.rotation.y = config.rotationY;
-                // Give every human a deterministic appearance profile so crowds do not
-                // look like identical copies of one mannequin.
+                // Give every NPC a stable, clearly distinguishable clothing palette and
+                // modest body-proportion variation. Keep skin and hair materials natural.
                 if (humanKeys.has(type) && type !== 'player') {
                   const seed = Number.isFinite(instance.userData.appearanceSeed)
                     ? instance.userData.appearanceSeed : (instances.indexOf(instance) + 1);
-                  const hue = ((seed * 0.137) % 1) - 0.5;
-                  const tone = ((seed * 0.071) % 1) - 0.5;
-                  const height = 0.94 + ((seed * 7) % 13) / 100;
-                  const width = 0.94 + ((seed * 11) % 12) / 100;
+                  const palettes = [
+                    0x7b4938, 0x365c49, 0x425b78, 0x9a713c,
+                    0x76516f, 0x536b70, 0x8b5548, 0x687344,
+                    0x8a765b, 0x3f5268, 0x986b54, 0x59604b,
+                    0x6d4d3e, 0x466b63, 0x806044, 0x665b78
+                  ];
+                  const outfit = new THREE.Color(palettes[Math.abs(seed) % palettes.length]);
+                  const height = 0.94 + ((seed >>> 3) % 13) / 100;
+                  const width = 0.94 + ((seed >>> 7) % 12) / 100;
+                  const hairTone = new THREE.Color([0x171513, 0x29221d, 0x35302a, 0x201c19][Math.abs(seed >>> 5) % 4]);
                   model.traverse(node => {
                     if (!node.isMesh || !node.material) return;
                     const mats = Array.isArray(node.material) ? node.material : [node.material];
                     const varied = mats.map(sourceMat => {
                       const mat = sourceMat.clone();
-                      if (mat.color) {
+                      const materialName = String(mat.name || node.name || '').toLowerCase();
+                      const skinMaterial = /skin|face|body_skin|flesh|hand/.test(materialName);
+                      const hairMaterial = /hair|beard|brow|eyebrow/.test(materialName);
+                      if (mat.color && hairMaterial) {
+                        mat.color = mat.color.clone().lerp(hairTone, 0.28);
+                      } else if (mat.color && !skinMaterial) {
+                        // Tint clothing while retaining the source texture's detail.
+                        mat.color = mat.color.clone().lerp(outfit, 0.48);
+                      } else if (mat.color) {
                         mat.color = mat.color.clone();
-                        mat.color.offsetHSL(hue * 0.055, tone * 0.10, tone * 0.035);
+                        mat.color.offsetHSL(0, 0, (((seed >>> 11) % 7) - 3) * 0.006);
                       }
                       return mat;
                     });
                     node.material = Array.isArray(node.material) ? varied : varied[0];
                   });
-                  model.userData.appearanceProfile = { height, width };
+                  model.userData.appearanceProfile = { height, width, outfitHex: outfit.getHexString() };
                 }
                 // Preserve proportions and fit human models to a life-sized 1.8 m height.
                 if (humanKeys.has(type)) {
